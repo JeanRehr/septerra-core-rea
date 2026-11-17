@@ -186,38 +186,15 @@ pub fn parse_index(bytes: &[u8]) -> Result<Vec<IndexRecord>, AssetError> {
     Ok(records)
 }
 
-#[link(name = "lzo2")]
-unsafe extern "C" {
-    fn lzo1x_decompress_safe(
-        input: *const u8,
-        input_len: usize,
-        output: *mut u8,
-        output_len: *mut usize,
-        workmem: *mut std::ffi::c_void,
-    ) -> i32;
-}
 pub fn decode_lzo1x(input: &[u8], expected_len: usize) -> Result<Vec<u8>, AssetError> {
     let mut output = Vec::new();
     output.try_reserve_exact(expected_len).map_err(|e| {
         AssetError::Decode(format!("cannot reserve {expected_len} output bytes: {e}"))
     })?;
     output.resize(expected_len, 0);
-    let mut actual = expected_len;
-    // liblzo2's safe decoder is bounded by the supplied output capacity.
-    let result = unsafe {
-        lzo1x_decompress_safe(
-            input.as_ptr(),
-            input.len(),
-            output.as_mut_ptr(),
-            &mut actual,
-            std::ptr::null_mut(),
-        )
-    };
-    if result != 0 {
-        return Err(AssetError::Decode(format!(
-            "LZO1X decode failed with code {result}"
-        )));
-    }
+    // The pure-Rust decoder writes only within the supplied output slice.
+    let actual = lzo::decompress_into(input, &mut output)
+        .map_err(|e| AssetError::Decode(format!("LZO1X decode failed: {e}")))?;
     if actual != expected_len {
         return Err(AssetError::Decode(format!(
             "LZO1X produced {actual} bytes, expected {expected_len}"

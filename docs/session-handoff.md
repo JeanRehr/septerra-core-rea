@@ -114,55 +114,63 @@ end goal is a source-available revival with clear QoL improvements.
 ## Current REA/Ghidra/environment state
 
 - Live `binary_session` on 2026-11-17 reports REA `rea-agents` 6.9.0,
-  `open=false`, and `cleanup_pending=false`. Ghidra is an available provider
-  candidate; this session did not open the target or perform analysis.
+  `open=false`, and `cleanup_pending=false`. Ghidra 12.1.4 is available with
+  configured Java 21.0.13; shell Java is OpenJDK 27.0.1. This session did not
+  open the target or perform analysis.
 - Ghidra 12.1.4 headless executable is present at
   `/home/jeanr/programming/mcp/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless`.
-  Shell Java is OpenJDK 27.0.1; REA's configured Java version was not
-  exposed/reconfirmed during this session.
+  REA's configured Java is 21.0.13; shell Java is OpenJDK 27.0.1.
 - Rust and Cargo are 1.99.0. The installed `septerra.exe` was hashed
   read-only and matches SHA-256
   `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a`.
 
 ## Last session
 
-Date: 2026-11-17. One task selected: **first-light**, prioritized directly by
-this session's user instruction and already listed as completed in the
-backlog. No second task was started.
+Date: 2026-11-17. One task selected: **first-light portability follow-up**,
+from Recommended next work. No second task was started. Replaced the direct
+host `liblzo2` FFI binding with pinned pure-Rust `lzo` 0.1.4 in
+`crates/core/src/assets.rs` / `crates/core/Cargo.toml`; `Cargo.lock` records
+the exact dependency and checksum. This removes the native LZO library
+requirement from the build and runtime.
 
-1. **First-light checkpoint completed and verified.** Tightened ordinary
-   manifest selectors to the statically observed supported values 0 and 1;
-   added a synthetic test citing REA Evidence
-   `ev_2fb3f39be3ad3e2b0c10cca314c5c6827b35a8a89ad104b689047a1c118cac46`.
-   `cargo test --workspace` passed all 11 core tests, including synthetic
-   lowercase `m2.db` to uppercase `M2.DB` lookup. The read-only inspector
-   reported 19 manifest entries, 6,928 index records, first/last keys
-   `0x00000065` / `0x67814061`, `text.db` size 364,482 bytes, TX00 key
-   `0x05000001` with 4,630 decoded bytes, and all 807 selector-1 records
-   decoded successfully. This selector rule follows existing REA Evidence;
-   the tests are verification only, not new Evidence.
+Verification: `cargo test --workspace` passed all 11 existing core tests,
+including the synthetic LZO fixture and lowercase `m2.db` to uppercase
+`M2.DB` filesystem case. `cargo run -p tools -- inspect --root
+'/data/SteamLibrary/steamapps/common/Septerra Core/'` reported 19 manifest
+entries, 6,928 index records, keys `0x00000065` / `0x67814061`, `text.db`
+size 364,482, TX00 key `0x05000001` with 4,630 decoded bytes, and 807 decoded
+  selector-1 records. Tests and runtime counts are verification, not REA
+  Evidence; no new Evidence IDs were produced. The acceptance criteria came
+  from the user request; this session's result awaits user review.
 
-Durable implementation paths are `Cargo.toml`, `Cargo.lock`, `crates/core/`,
-`crates/tools/`, and `crates/desktop/`. `crates/core/src/assets.rs` SHA-256 is
-`37b0d9a7072cdec7736a74b46d328b1d34670f373179f7415b50ff195e61ef4e`;
-`Cargo.lock` SHA-256 is
-`d82767a672b9df1647ddb46c5983e6497c9b5928bf1c35276a0b40bbe0f617e2`.
-The decoder binds the host `liblzo2` safe API; packaging for Windows and
-macOS remains unresolved.
+Cross-target builds were not verified: only `x86_64-unknown-linux-gnu` is
+installed. The pure-Rust decoder removes the external native dependency, but
+Windows/macOS compilation remains an open verification item. Workspace
+artifacts are durable at `Cargo.lock`, `crates/core/Cargo.toml`, and
+`crates/core/src/assets.rs`. SHA-256: `Cargo.lock`
+`ce186f06b71794b68eec67c4e1c64e220cbae8606ba458744d204c914247267b`,
+`crates/core/Cargo.toml`
+`73fc26be9d94c3b686ab3f77dcb4389289629ca7bb8810dce23b1eac0211839b`,
+`crates/core/src/assets.rs`
+`cbcefd2d612a29024fd6a345ef9c690c85a2b4cd457ac18764f1cd3a72830432`.
 
-REA was available (6.9.0), with Ghidra candidate available, no target open,
-and cleanup clear. No REA analysis or new Evidence IDs were produced. The
-install manifest, index, `text.db`, and indexed resource ranges were read
-only; no install file was written. No user saves were read, created, or
-modified. Tests used synthetic fixtures. The original executable was hashed
-but not run. No runtime observation was performed.
+REA `rea-agents` 6.9.0 reports `open=false` and `cleanup_pending=false`;
+Ghidra 12.1.4 and configured Java 21.0.13 are available. Shell Java is
+OpenJDK 27.0.1; Rust/Cargo are 1.99.0. The read-only executable hash matches
+the recorded SHA-256. No target was opened, no REA analysis ran, and no
+Evidence was exported. The install manifest, index, `text.db`, and indexed
+resource ranges were read only; nothing was written to the install and no
+assets were copied. No user saves were read, created, or modified. The
+original executable was not run. Existing tests ran against synthetic
+fixtures; no test source or fixture was modified.
 
-Persistence check: no required artifact was left only in volatile storage.
-No `/tmp` artifact or REA evidence bundle was created. Test temporary
-fixture directories were removed by test cleanup. Cargo build output is in
-ignored but durable workspace `target/` and can be regenerated by
-`cargo test --workspace`; Cargo cache is outside the workspace and
-regenerable from the durable lockfile.
+Durability check before this update: no required artifact remains only in
+volatile storage. No `/tmp` artifact or new REA bundle was created. Build
+output is in ignored workspace `target/` and regenerable with Cargo; the
+external Cargo crate cache is regenerable from the durable lockfile. No new
+Evidence ID requires persistence or re-derivation. The previous first-light
+acceptance-re-verification completion record is retained in
+`reverse-engineering/session-log.md`.
 
 ## Divergences / intended changes
 
@@ -280,9 +288,9 @@ Tests and test results never receive or substitute for REA Evidence IDs.
   before choosing among FFmpeg bindings or a platform-native `VideoPlayer`.
   Steam Deck audio-device change detection and native-Linux lag belong in
   `desktop` adapters, never `core`.
-- **Current LZO binding:** first-light links to the host `liblzo2` safe API.
-  The library was available on the development host; packaging/provisioning
-  it for Windows and macOS remains to be designed before those targets build.
+- **Current LZO binding:** `core` uses pinned pure-Rust `lzo` 0.1.4 with no
+  native library requirement. Windows/macOS cross-target compilation has not
+  yet been verified.
 
 ## User-prioritized backlog
 
@@ -292,10 +300,12 @@ intent; use their Evidence and classification status below before making any
 behavior change.
 
 1. **First-light: runnable tool against the shipped install — completed
-   2026-11-17.** The read-only inspector and
-   headless workspace are in place; see Last session for current verification.
-   No divergence — this is core implementation, not a change from original
-   behavior.
+   2026-11-17; acceptance re-verified 2026-11-17; portable LZO dependency
+   completed on the Linux host 2026-11-17.** The read-only inspector and
+   headless workspace are in place. The decoder no longer requires an
+   installed native LZO library. Windows/macOS cross-builds remain
+   unverified. No divergence — this is core implementation, not a change
+   from original behavior.
 2. **Post-attack combat pause (~2–3 s), Unknown.** Runtime observation is now
    possible (original runs under Wine on the user's machine). Suggested
    approach: capture a baseline pause duration from a controlled original
@@ -374,17 +384,19 @@ executable through REA after confirming cleanup is clear.
 
 ## Blockers, open questions, and limits
 
-- REA was available on 2026-11-17 (version 6.9.0); Ghidra was an available
-  provider candidate. No analysis was performed, and configured Java was not
-  reconfirmed. No active REA/Ghidra session or cleanup blocker remains.
+- REA was available on 2026-11-17 (version 6.9.0); Ghidra 12.1.4 and
+  configured Java 21.0.13 passed provider checks. No analysis was performed.
+  No active REA/Ghidra session or cleanup blocker remains.
 - **HotKeys discrepancy (open):** shipped INI says
   `Q/A/Y/W/E/R/T/Z/Z/U/X`; recorded executable fallback says
   `Q/A/Z/W/E/R/T/Y/Y/U/X`. Resolve via REA before Input design approval.
 - **Save-root uncertainty (open):** both `savedata/` and `Game/savedata/`
   exist; runtime save root unconfirmed. Resolve before save-format work.
-- The inspector decoded all 807 selector-1 records to their indexed lengths,
-  but this is an external-byte compatibility check, not REA Evidence; payload
-  schemas remain uncharacterized. The last two words' meanings remain unknown.
+- The inspector decoded all 807 selector-1 records to their indexed lengths
+  with the pure-Rust decoder, but this is an external-byte compatibility
+  check, not REA Evidence; payload schemas remain uncharacterized. The last
+  two words' meanings remain unknown. Windows/macOS cross-target builds remain
+  unverified because those Rust targets were not installed.
 - REA static code views do not establish runtime behavior. Decompiler output
   is not original source; indirect calls and value-flow summaries may be
   incomplete.
@@ -403,22 +415,19 @@ executable through REA after confirming cleanup is clear.
 
 ## Recommended next work
 
-1. Continue first-light with a portability checkpoint for the host `liblzo2`
-   dependency; establish provisioning/build behavior for Windows and macOS
-   without changing the frozen language, framework, architecture, or targets.
-2. Re-check the executable HotKeys fallback through REA before Input design
+1. Re-check the executable HotKeys fallback through REA before Input design
    approval; keep the shipped INI's Y/Z discrepancy unresolved until then.
-3. Correlate the candidate animation/state wait with the reported combat
+2. Correlate the candidate animation/state wait with the reported combat
    pause using read-only runtime observation only if the install remains
    unchanged and saves untouched. Do not change timing before classification.
-4. Verify shipped `.mov` codecs before choosing a video backend.
+3. Verify shipped `.mov` codecs before choosing a video backend.
 
 ## Boundary and test confirmation
 
 The inspector read `septerra.mft`, `septerra.idx`, `text.db`, and indexed
 resource ranges from the external install. It wrote nothing to the install
 and copied no assets into the workspace. No user saves were read, created,
-or modified. Workspace tests ran against synthetic fixtures and passed; the
-original executable was hashed read-only but not run. No runtime observation
-or REA analysis was performed in this task. The install boundary and save
-boundary were respected.
+or modified. Existing workspace tests ran against synthetic fixtures and
+passed; test source and fixtures were not modified. The original executable
+was hashed read-only but not run. No runtime observation or REA analysis was
+performed in this task. The install boundary and save boundary were respected.

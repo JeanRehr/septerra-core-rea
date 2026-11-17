@@ -1,5 +1,70 @@
 # Session log
 
+## 2026-11-17 — first-light portable LZO decoder
+
+Selected one task: the first-light portability follow-up from the handoff's
+Recommended next work. No second task was started. Replaced the host
+`liblzo2` FFI with pinned pure-Rust `lzo` 0.1.4. `cargo test --workspace`
+passed all 11 existing core tests. The read-only inspector reported 19
+manifest entries, 6,928 index records, first/last keys `0x00000065` /
+`0x67814061`, `text.db` size 364,482 bytes, TX00 key `0x05000001` with
+4,630 decoded bytes, and 807 decoded selector-1 records. The user-provided
+acceptance criteria have not yet been reviewed for this session. Tests and
+inspector results are verification, not REA Evidence. No new Evidence IDs
+were created.
+
+Only `x86_64-unknown-linux-gnu` is installed, so Windows/macOS builds remain
+unverified. REA 6.9.0 reported `open=false`, `cleanup_pending=false`; Ghidra
+12.1.4 and configured Java 21.0.13 were available. Shell Java is OpenJDK
+27.0.1; Rust/Cargo are 1.99.0. The installed executable hash matches the
+recorded SHA-256. The inspector read only from the external install; no files
+were written there and no assets copied. No user saves were read, created,
+or modified. The original executable was not run. Tests used existing
+synthetic fixtures; no test source or fixture was modified.
+
+Durability check: no required artifact remains only in volatile storage and
+no temporary or REA Evidence bundle was created. `Cargo.lock`,
+`crates/core/Cargo.toml`, and `crates/core/src/assets.rs` are tracked/durable
+and have hashes in `docs/session-handoff.md`. `target/` is ignored but
+workspace-local and regenerable; the external Cargo crate cache is
+regenerable from the lockfile. The previous first-light acceptance
+re-verification record remains immediately below this entry.
+
+## 2026-11-17 — first-light acceptance recorded
+
+After the first-light re-verification closeout, the user confirmed that the
+checkpoint and acceptance criteria were good. The handoff now records the
+criteria as user-reviewed and accepted. Documentation only; no implementation,
+tests, install files, assets, or saves were changed or accessed in this update.
+
+## 2026-11-17 — first-light acceptance re-verification
+
+Selected one task: first-light acceptance re-verification, user-directed and
+first in the handoff backlog. No second task was started. Re-ran
+`cargo test --workspace`:
+all 11 core tests passed, including synthetic lowercase `m2.db` resolving to
+uppercase `M2.DB`. Ran the inspector against the shipped external install;
+it reported 19 manifest entries, 6,928 index records, first/last keys
+`0x00000065` / `0x67814061`, `text.db` at 364,482 bytes, TX00 key
+`0x05000001` at 4,630 decoded bytes, and 807 decoded selector-1 records.
+The user reviews acceptance criteria; these checks are verification, not REA
+Evidence. No implementation changes or new Evidence IDs were produced.
+
+Live REA `binary_session` reported version 6.9.0, `open=false`, and
+`cleanup_pending=false`; Ghidra 12.1.4 and configured Java 21.0.13 were
+available. No analysis occurred. Rust/Cargo are 1.99.0 and shell Java is
+OpenJDK 27.0.1. The external install was read only; nothing was written there
+and no assets were copied. No saves were read, created, or modified; the
+original was not run. Existing tests ran against synthetic fixtures; their
+source and fixtures were not modified.
+
+Durability check found no `/tmp/septerra-*` artifact or new REA bundle.
+`target/` is ignored but durable within the workspace and regenerable with
+`cargo test --workspace`; Cargo's external cache is regenerable from the
+tracked lockfile. Synthetic fixture scratch directories were cleaned up.
+No Evidence IDs need persistence or re-derivation. Previous completion
+records remain below.
+
 ## 2026-11-17 — first-light acceptance and manifest selector correction
 
 Selected one task: first-light, prioritized directly by the user and listed

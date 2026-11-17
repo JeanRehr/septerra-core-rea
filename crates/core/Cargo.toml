@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+lzo = "=0.1.4"
 
 [dev-dependencies]
 proptest = "1"
