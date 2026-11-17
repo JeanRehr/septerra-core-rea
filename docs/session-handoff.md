@@ -100,11 +100,16 @@ end goal is a source-available revival with clear QoL improvements.
   uppercase names such as `M2.DB`. Wine masks this case difference; native
   Linux does not. The core filesystem resolves case-insensitively and reports
   missing or ambiguous paths clearly.
-- The shipped INI sets `Player3Select = Y`, `FormPartySelect = Z`, and
-  `RunSelect = Z`; the recorded executable fallback is
-  `Q/A/Z/W/E/R/T/Y/Y/U/X`. Whether this is an INI override or a recording
-  error remains unresolved. Re-check the fallback through REA before Input
-  design; this session did not investigate it.
+- The installed executable's initialized HotKeys defaults are
+  `Q/A/Z/W/E/R/T/Y/Y/U/X` in action order; a fresh REA read at `0x4a43f8`
+  returned `QAZWERTYYUX1` (Evidence
+  `ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50`).
+  The shipped INI overrides three entries with `Player3Select = Y`,
+  `FormPartySelect = Z`, and `RunSelect = Z`, yielding
+  `Q/A/Y/W/E/R/T/Z/Z/U/X`. Whether those installed values were intentional
+  remains unknown. REA's loader trace confirms it reads each INI value with
+  the current global as fallback; see code-and-format findings and the
+  durable Evidence bundle.
 - Both `savedata/` and `Game/savedata/` exist; runtime save root is unknown.
   Do not resolve this without an approved save-related task.
 - The original executable runs under Wine on the user's machine; the earlier
@@ -114,63 +119,72 @@ end goal is a source-available revival with clear QoL improvements.
 ## Current REA/Ghidra/environment state
 
 - Live `binary_session` on 2026-11-17 reports REA `rea-agents` 6.9.0,
-  `open=false`, and `cleanup_pending=false`. Ghidra 12.1.4 is available with
-  configured Java 21.0.13; shell Java is OpenJDK 27.0.1. This session did not
-  open the target or perform analysis.
+  `open=false`, and `cleanup_pending=false`; Ghidra is an available provider.
+  This session opened the verified target through REA/Ghidra 12.1.4, read
+  initialized bytes, exported Evidence, and closed cleanly. A direct
+  `analyzeHeadless -version` probe could not create
+  `~/.config/ghidra/ghidra_12.1.4_PUBLIC` and had no TTY for a JDK prompt; REA
+  still completed the requested read. Shell Java is OpenJDK 27.0.1; the
+  configured Java used internally by REA was not independently verified in
+  this session.
 - Ghidra 12.1.4 headless executable is present at
   `/home/jeanr/programming/mcp/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless`.
-  REA's configured Java is 21.0.13; shell Java is OpenJDK 27.0.1.
+  The prior session's configured-Java check reported 21.0.13; this session
+  did not independently confirm that value.
 - Rust and Cargo are 1.99.0. The installed `septerra.exe` was hashed
   read-only and matches SHA-256
   `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a`.
 
 ## Last session
 
-Date: 2026-11-17. One task selected: **first-light portability follow-up**,
-from Recommended next work. No second task was started. Replaced the direct
-host `liblzo2` FFI binding with pinned pure-Rust `lzo` 0.1.4 in
-`crates/core/src/assets.rs` / `crates/core/Cargo.toml`; `Cargo.lock` records
-the exact dependency and checksum. This removes the native LZO library
-requirement from the build and runtime.
+Date: 2026-11-17. Two tasks selected from the handoff's Recommended next
+work: (1) resolve the executable HotKeys fallback through REA, then (2)
+extend first-light reading to additional `text.db` records and the indexed
+`M2.DB` entry. Both reached their checkpoints.
 
-Verification: `cargo test --workspace` passed all 11 existing core tests,
-including the synthetic LZO fixture and lowercase `m2.db` to uppercase
-`M2.DB` filesystem case. `cargo run -p tools -- inspect --root
-'/data/SteamLibrary/steamapps/common/Septerra Core/'` reported 19 manifest
-entries, 6,928 index records, keys `0x00000065` / `0x67814061`, `text.db`
-size 364,482, TX00 key `0x05000001` with 4,630 decoded bytes, and 807 decoded
-  selector-1 records. Tests and runtime counts are verification, not REA
-  Evidence; no new Evidence IDs were produced. The acceptance criteria came
-  from the user request; this session's result awaits user review.
+For task 1, REA/Ghidra 12.1.4 read 12 initialized bytes at `0x4a43f8`,
+returning `QAZWERTYYUX1`; the eleven HotKeys defaults are therefore
+`Q/A/Z/W/E/R/T/Y/Y/U/X`. Evidence ID
+`ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50` is
+durable in `runtime-data/evidence/septerra-rea-session-20261117-hotkeys.evidence.json`.
+The installed INI was read for the three relevant entries and sets Player3
+to Y, FormParty to Z, and Run to Z. This confirms an installed INI override
+of the executable defaults; whether the override was intentional remains
+unknown. No runtime input was generated.
 
-Cross-target builds were not verified: only `x86_64-unknown-linux-gnu` is
-installed. The pure-Rust decoder removes the external native dependency, but
-Windows/macOS compilation remains an open verification item. Workspace
-artifacts are durable at `Cargo.lock`, `crates/core/Cargo.toml`, and
-`crates/core/src/assets.rs`. SHA-256: `Cargo.lock`
-`ce186f06b71794b68eec67c4e1c64e220cbae8606ba458744d204c914247267b`,
-`crates/core/Cargo.toml`
-`73fc26be9d94c3b686ab3f77dcb4389289629ca7bb8810dce23b1eac0211839b`,
-`crates/core/src/assets.rs`
-`cbcefd2d612a29024fd6a345ef9c690c85a2b4cd457ac18764f1cd3a72830432`.
+For task 2, the tools inspector now prints summaries for up to three
+additional selector-3 records and the indexed selector-6 M2 entry. Running
+`cargo run -p tools -- inspect --root <external-root>` against the install
+reported TX00 records `0x05000002`, `0x05000003`, and `0x05000004`, plus
+selector-6 key `0x02000001` with compression 0 and 13,978,922 stored/decoded
+bytes. It prints metadata and a printable/non-printable tag classification,
+not payload bytes. The same invocation reported 19 manifest entries, 6,928
+index records, first/last keys `0x00000065` / `0x67814061`, `text.db` size
+364,482, and 807 successfully validated selector-1 records. These install
+observations are verification, not REA Evidence. Payload schemas remain
+unresolved.
 
-REA `rea-agents` 6.9.0 reports `open=false` and `cleanup_pending=false`;
-Ghidra 12.1.4 and configured Java 21.0.13 are available. Shell Java is
-OpenJDK 27.0.1; Rust/Cargo are 1.99.0. The read-only executable hash matches
-the recorded SHA-256. No target was opened, no REA analysis ran, and no
-Evidence was exported. The install manifest, index, `text.db`, and indexed
-resource ranges were read only; nothing was written to the install and no
-assets were copied. No user saves were read, created, or modified. The
-original executable was not run. Existing tests ran against synthetic
-fixtures; no test source or fixture was modified.
+Environment: REA 6.9.0 ended with `open=false` and `cleanup_pending=false`;
+the target hash matched the recorded SHA-256. REA opened the x86 PE with
+Ghidra 12.1.4. A direct headless version probe failed because it could not
+create the Ghidra user config directory; REA analysis succeeded. Shell Java
+is 27.0.1; configured Java was not independently verified this session.
+Rust/Cargo are 1.99.0. No tests were added or run. The edited tools source
+passed `rustfmt --check`; workspace-wide `cargo fmt --check` reports an
+existing formatting difference in unchanged `crates/core/src/assets.rs`.
+`git diff --check` passed.
 
-Durability check before this update: no required artifact remains only in
-volatile storage. No `/tmp` artifact or new REA bundle was created. Build
-output is in ignored workspace `target/` and regenerable with Cargo; the
-external Cargo crate cache is regenerable from the durable lockfile. No new
-Evidence ID requires persistence or re-derivation. The previous first-light
-acceptance-re-verification completion record is retained in
-`reverse-engineering/session-log.md`.
+Durability check: Evidence bundle size is 4,777 bytes with SHA-256
+`b2eb262a99b7fcfb792f86ae1e90e6cdb3243e0694bb3dce27518e93830daf9f` at the
+durable ignored workspace path above. The edited source is durable at
+`crates/tools/src/main.rs` (SHA-256
+`a37df43d5db0fad2a73831197381e6291c6b11395914da7e0db6628e027bd74c`). Cargo
+build output is under ignored workspace `target/` and regenerable. Console
+output is re-derivable with the documented inspector command. No other
+volatile artifact remains at risk. The install was read only, assets were
+not copied, user saves were not read/created/modified, and the original game
+was not run. No divergence was introduced. The prior completion record is
+in `reverse-engineering/session-log.md`.
 
 ## Divergences / intended changes
 
@@ -299,38 +313,30 @@ list first, then from analysis backlog further down. Items remain user-stated
 intent; use their Evidence and classification status below before making any
 behavior change.
 
-1. **First-light: runnable tool against the shipped install — completed
-   2026-11-17; acceptance re-verified 2026-11-17; portable LZO dependency
-   completed on the Linux host 2026-11-17.** The read-only inspector and
-   headless workspace are in place. The decoder no longer requires an
-   installed native LZO library. Windows/macOS cross-builds remain
-   unverified. No divergence — this is core implementation, not a change
-   from original behavior.
-2. **Post-attack combat pause (~2–3 s), Unknown.** Runtime observation is now
-   possible (original runs under Wine on the user's machine). Suggested
-   approach: capture a baseline pause duration from a controlled original
-   run before proposing any change; then correlate with the static
-   `(actor_counter - 2) * 0xfa` branch. Do not alter combat timing before
-   classification. A read-only runtime baseline must not modify the install
-   or touch user saves.
-3. **Modern controls.** Design produced, awaiting user approval. **Blocked
-   on the HotKeys discrepancy** (see Established facts): resolve whether
-   the executable fallback is `Q/A/Z/W/E/R/T/Y/Y/U/X` or whether the shipped
-   INI's `Q/A/Y/W/E/R/T/Z/Z/U/X` is authoritative. Once resolved, review
-   Classic profile retention, simultaneous-source merging, focus/capture
-   rules, pointer mapping, T/W remappability, and the proposed 0.20 radial
-   deadzone default; user authors or reviews acceptance criteria before
-   implementation; classification is Intended for both classic preservation
-   and new remap/gamepad capability.
+The initial first-light checkpoint (runnable headless inspector, 32-byte
+index reader, case-insensitive filesystem, and portable LZO decoder) was
+completed and accepted on 2026-11-17. Cross-target Windows/macOS builds remain
+unverified. This is core implementation, not a divergence from original
+behavior.
+
+1. **Input design review:** with the executable fallback now confirmed,
+   return to the proposed Classic/remapping/gamepad policies for user review.
+   The installed INI overrides Player3/FormParty/Run; whether those values
+   were intentional remains unknown.
+2. **Movie codec inspection (low priority):** statically inspect shipped movie
+   metadata before choosing a video backend. Do not copy or extract movie
+   data into the repository.
+3. **Combat pause (~2–3 s), Unknown — deferred:** do not pursue a runtime
+   baseline until the reimplementation has enough of a combat state machine
+   to compare against. Static tracing of the candidate action/update path may
+   continue opportunistically; do not change combat timing before
+   classification.
 4. *(Reserved)* "Sea of others" — the user has additional QoL/bug items not
-   yet itemized. Ask the user to enumerate and prioritize before drawing
-   from this list beyond items 1–3.
+   yet itemized. Ask the user to enumerate and prioritize before adding them.
 
 Analysis backlog retained from the prior handoff, lower priority than the
 above but not dropped:
 
-- **Re-check executable HotKeys fallback via REA** to resolve the Y/Z
-  discrepancy before Input design approval.
 - Resolve save-root uncertainty (`savedata/` vs `Game/savedata/`) before
   save-format work; do not do so during first-light.
 - Save-field semantics, actor-record migrations, and rollback after partial
@@ -338,17 +344,15 @@ above but not dropped:
 - Manifest/path edge cases beyond the static observations already recorded.
 - Resource payload schemas for `LV25`, `TX00`, `AM04`, `CH14`, `IL00`,
   `GV00`, `VSSF`.
-- QuickTime codec inspection before committing to an FFmpeg binding or a
-  native movie backend.
 - Steam Deck audio-device change detection and native-Linux lag are known
   risks; address them only in `desktop` platform/audio adapters if
   encountered.
 
 ## Evidence durability
 
-Status: **Prior Evidence bundles are durable; no new REA Evidence was
-produced.** Live REA status on 2026-11-17 was `open=false`,
-`cleanup_pending=false`; no target was opened.
+Status: **Prior Evidence bundles and the new HotKeys byte observation are
+durable.** Live REA status after close on 2026-11-17 was `open=false`,
+`cleanup_pending=false`.
 Durable root: `runtime-data/evidence/` (ignored by Git). Tracked manifest:
 `docs/reverse-engineering/evidence-manifest.md`. It indexes all prior REA
 bundles and IDs.
@@ -367,13 +371,20 @@ bundles and IDs.
   `421cf4a999ee6ad9f848f14fd81e6e0b2f3aab303c32df7b6e8123a50b23729a`.
 
 All earlier bundles remain indexed in
-`docs/reverse-engineering/evidence-manifest.md`. This session created no
-Evidence bundle. Synthetic test directories were transient under the system
-temp directory and removed by test cleanup; no required artifact remains
-there. Build outputs are under ignored workspace `target/` and regenerable
-with `cargo test --workspace`; Cargo's external crate cache is regenerable
-from the durable `Cargo.lock`. There are no new Evidence IDs requiring
-re-derivation. The historical 2026-11-05
+`docs/reverse-engineering/evidence-manifest.md`. This session created the
+new one-record REA bundle listed below:
+`septerra-rea-session-20261117-hotkeys.evidence.json` — 1 record, 4,777
+bytes, SHA-256
+`b2eb262a99b7fcfb792f86ae1e90e6cdb3243e0694bb3dce27518e93830daf9f`.
+Its Evidence ID is
+`ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50`.
+No synthetic test directories were created. Build outputs are under ignored
+workspace `target/` and regenerable with the documented `cargo run`; Cargo's
+external crate cache is regenerable from the durable `Cargo.lock`. Console
+output can be re-derived with the closeout commands. The ephemeral Ghidra
+database was closed after Evidence export; re-derive by opening the verified
+executable through REA and reading initialized bytes at `0x4a43f8`. The
+historical 2026-11-05
 provider inventory remains at
 `docs/reverse-engineering/volatile-artifact-manifest-20261105.tsv` (162
 entries; SHA-256
@@ -384,12 +395,15 @@ executable through REA after confirming cleanup is clear.
 
 ## Blockers, open questions, and limits
 
-- REA was available on 2026-11-17 (version 6.9.0); Ghidra 12.1.4 and
-  configured Java 21.0.13 passed provider checks. No analysis was performed.
-  No active REA/Ghidra session or cleanup blocker remains.
-- **HotKeys discrepancy (open):** shipped INI says
-  `Q/A/Y/W/E/R/T/Z/Z/U/X`; recorded executable fallback says
-  `Q/A/Z/W/E/R/T/Y/Y/U/X`. Resolve via REA before Input design approval.
+- REA was available on 2026-11-17 (version 6.9.0); Ghidra 12.1.4 opened the
+  target and completed a read-only initialized-byte observation. A standalone
+  Ghidra version probe could not create its user config directory. Shell Java
+  is 27.0.1; configured Java 21.0.13 was not independently confirmed this
+  session. No active REA/Ghidra session or cleanup blocker remains.
+- **HotKeys override intent (open):** REA confirms the executable defaults
+  `Q/A/Z/W/E/R/T/Y/Y/U/X`; the installed INI overrides Player3/FormParty/Run
+  to produce `Q/A/Y/W/E/R/T/Z/Z/U/X`. Whether those values were intentionally
+  customized remains unknown. Review Input design with this distinction.
 - **Save-root uncertainty (open):** both `savedata/` and `Game/savedata/`
   exist; runtime save root unconfirmed. Resolve before save-format work.
 - The inspector decoded all 807 selector-1 records to their indexed lengths
@@ -402,10 +416,10 @@ executable through REA after confirming cleanup is clear.
   incomplete.
 - Combat pause remains Unknown: static tracing found a candidate animation
   wait with a data-derived clock-unit branch but did not establish its units,
-  causality or duration. Do not change combat timing until classified. A
-  read-only runtime baseline is permitted (original runs under Wine on the
-  user's machine) provided it does not modify the installation or touch
-  saves.
+  causality or duration. Runtime observation is deferred until the
+  reimplementation has a combat state machine suitable for comparison. Static
+  tracing may continue opportunistically; do not change combat timing until
+  classified.
 - Remaining technical uncertainty: absolute-path edge cases; malformed
   manifest and compressed-input behavior; save-field semantics and revision
   migrations; runtime save triggers/autosave cadence; resource payload schema
@@ -415,19 +429,22 @@ executable through REA after confirming cleanup is clear.
 
 ## Recommended next work
 
-1. Re-check the executable HotKeys fallback through REA before Input design
-   approval; keep the shipped INI's Y/Z discrepancy unresolved until then.
-2. Correlate the candidate animation/state wait with the reported combat
-   pause using read-only runtime observation only if the install remains
-   unchanged and saves untouched. Do not change timing before classification.
-3. Verify shipped `.mov` codecs before choosing a video backend.
+1. Review the proposed Input semantics now that the executable fallback is
+   confirmed. The installed INI's overrides are established; their intent is
+   not.
+2. **Movie codec inspection — next, low priority.** Statically inspect
+   shipped movie metadata before choosing a video backend; do not copy or
+   extract movie data into the repository.
+3. Defer combat-pause runtime observation until the reimplementation has a
+   state machine suitable for comparison. Continue static tracing
+   opportunistically; do not change timing before classification.
 
 ## Boundary and test confirmation
 
-The inspector read `septerra.mft`, `septerra.idx`, `text.db`, and indexed
-resource ranges from the external install. It wrote nothing to the install
-and copied no assets into the workspace. No user saves were read, created,
-or modified. Existing workspace tests ran against synthetic fixtures and
-passed; test source and fixtures were not modified. The original executable
-was hashed read-only but not run. No runtime observation or REA analysis was
-performed in this task. The install boundary and save boundary were respected.
+The inspector read `septerra.mft`, `septerra.idx`, `text.db`, indexed text
+records, the indexed M2 entry, and indexed ranges for the existing compressed
+record validation. REA read initialized executable bytes only. Nothing was
+written to the install and no assets were copied into the workspace. No user
+saves were read, created, or modified. No tests were added or run. The
+original executable was not run. No runtime observation was performed. The
+install boundary and save boundary were respected.

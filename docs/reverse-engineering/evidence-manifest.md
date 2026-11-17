@@ -18,6 +18,7 @@ Tracked index for exported REA Evidence. Complete raw bundles are stored under t
 | `runtime-data/evidence/septerra-rea-session-20261106-combat-action.evidence.json` | 29 | 4897205 | `8e6a166488097a040c6ae98140290147cf24877ca0cca77e03495e5cfa70cf1a` | 20261106 | durable, ignored |
 | `runtime-data/evidence/septerra-rea-session-20261106-controls-design.evidence.json` | 4 | 63076 | `99b8cc48b817b408a9ff5f5a52d32b0bbe6b83ce50e042c95063c58993f94a22` | 20261106 | durable, ignored; 3 new IDs and 1 re-exported record |
 | `runtime-data/evidence/septerra-rea-session-20261106-combat-pause-followup.evidence.json` | 6 | 46067 | `421cf4a999ee6ad9f848f14fd81e6e0b2f3aab303c32df7b6e8123a50b23729a` | 20261106 | durable, ignored; 2 new IDs and 4 re-exported records |
+| `runtime-data/evidence/septerra-rea-session-20261117-hotkeys.evidence.json` | 1 | 4777 | `b2eb262a99b7fcfb792f86ae1e90e6cdb3243e0694bb3dce27518e93830daf9f` | 20261117 | durable, ignored |
 
 ## Evidence ID index
 
@@ -60,6 +61,7 @@ Each row resolves an exported Evidence ID to its complete bundle, operation, and
 | `ev_3cf898a87cc7e2dec8a973a4b832d0ebb0b64582f4e6162bace938abc93d9f1e` | `runtime-data/evidence/septerra-rea-session-20261105-nextwork.evidence.json` | `inspect_analysis_view` | — | derived | `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a` |
 | `ev_3fe9170db6be6077a5e8c6e49f54134f9b8af84d47750e01b9ed665965d190b1` | `runtime-data/evidence/septerra-rea-session-20261105.evidence.json` | `inspect_analysis_view` | — | derived | `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a` |
 | `ev_4205c221915bb65097b86163164317f3e00b2b00660c49c834ad1399353e5f4f` | `runtime-data/evidence/septerra-rea-session-20261106.evidence.json` | `analyze_function` | FUN_00446520 @ 0x446520 | observed | `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a` |
+| `ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50` | `runtime-data/evidence/septerra-rea-session-20261117-hotkeys.evidence.json` | `read_bytes` | 0x4a43f8 | observed | `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a` |
 | `ev_45edf27bde81f78b04a5998c4742644a701a32f2d1e8806d276d6d1b64c63bb4` | `runtime-data/evidence/septerra-rea-session-20261105.evidence.json` | `analyze_function` | FUN_00445c80 @ 0x445c80 | observed | `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a` |
 | `ev_460e0028e713133ed241daeae5fd8beb6f801411247abaa724106266eca9386d` | `runtime-data/evidence/septerra-rea-session-20261105.evidence.json` | `inspect_analysis_view` | — | derived | `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a` |
 | `ev_48fc0b0de7659e60f22f9639ec99708fcb885003182569c106a6accaec40114d` | `runtime-data/evidence/septerra-rea-session-20261105.evidence.json` | `inspect_analysis_view` | — | derived | `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a` |
