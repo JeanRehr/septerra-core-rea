@@ -1,0 +1,9 @@
+# Licensed game installation and user/runtime data stay outside source control.
+/assets/
+/original-install/
+/runtime-data/
+/savedata/
+/target/
+
+# Save data can also be written beside a local development checkout.
+*.scg
