@@ -1,5 +1,35 @@
 # Session log
 
+## 2026-11-18 — Input policy review and movie metadata
+
+Task 1 was the handoff-recommended Input design review. The user approved the
+proposal with two edits: selecting compiled defaults for the Classic profile
+is an Intended divergence from this install's INI behavior, and the direct
+initialized-byte Evidence ID is cited. No controls behavior or acceptance
+tests were implemented. The installed INI intent versus a possible recording
+error remains unresolved; a backlog item requests an executable-fallback
+re-check through REA. Existing Evidence `ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50`
+is durable; no new REA Evidence was created.
+
+Task 2 inspected metadata for all 13 indexed movie files using read-only
+FFprobe n9.0.2. All were recognized as QuickTime-family containers with
+SVQ1 video (320x192 or 320x240 at 15 fps) and stereo IMA4 audio at 44,100 Hz.
+This was Recommended next work item 3; item 2, combat pause correlation, was
+skipped, a task-selection order deviation. No backend was selected and no
+decode/playback test was performed. The metadata report is durable at
+`docs/reverse-engineering/movie-metadata-findings.md`, SHA-256
+`0d6892e5bf2ddd4a124da2884ae502293559e1509ffb96370461c5b88ff888a0`.
+Console output is re-derivable from the external installation; no volatile
+artifact remains at risk.
+
+REA 6.9.0 reports `open=false`, `cleanup_pending=false`; Ghidra 12.1.4 and
+configured Java 21.0.13 are available. The executable hash matches the
+recorded identity. Rust/Cargo are 1.99.0 and shell Java is 27.0.1. The
+installation was read only; no movie data was copied or extracted, no saves
+were read/created/modified, no tests were run, and the original game was not
+run. No implemented divergences were introduced. The approved Input
+divergence remains a design decision pending implementation.
+
 ## 2026-11-17 — HotKeys resolution and indexed data summaries
 
 Two handoff-recommended tasks were selected and completed. First, REA/Ghidra
