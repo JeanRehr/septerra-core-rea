@@ -184,6 +184,29 @@ completion routines are also exported in the six-record
 `septerra-rea-session-20261106-combat-pause-followup.evidence.json` bundle;
 its complete ID index is in the [Evidence manifest](evidence-manifest.md).
 
+### Combat scheduling follow-up (REA static trace, 2026-11-19)
+
+REA re-examined `FUN_00428c50` and its helper `FUN_00439b40`. The scheduler
+searches a ten-slot actor-event area for an available entry, selects an actor
+value according to global mode and the current actor record, and stores event
+fields. When `param_2` is nonzero, it adds that value to the global 64-bit
+clock pair and stores the resulting due time. The other path clears the due
+time and calls `FUN_00439b40`. That helper searches an existing object list
+and updates a matching object, or calls `FUN_004331b0` to create one, then
+passes it to `FUN_00439520`. These are decompiler-level structural
+observations; the field meanings and relation to the reported post-attack
+pause remain unknown. No duration, causal connection, or runtime behavior was
+established.
+
+Classification remains **Unknown** and no timing change was made. New REA
+Evidence IDs are `ev_ad039d629e674b1b5a538f21b048367f8042e1d0ec668e27483d8c9dcddd12c3`
+(`FUN_00428c50` dossier), `ev_271ca86904263fbe7efa3bc07006e973c93ffb59cedbad3c61bb33724f2b9e3e`
+(`FUN_00439b40` dossier), `ev_e5366a68205f5ccc4e09a69ac53d21e01c8722126d9602be6427bd53cb4631ab`
+(summary view), and `ev_0dec7d921a2caa913ca6ebbbdada05019129be9a5a2efb66a48921830927021d`
+(`FUN_00439b40` pseudocode view). The four-record bundle is
+`runtime-data/evidence/septerra-rea-session-20261119-combat-pause.evidence.json`;
+its hash and complete ID index are in the [Evidence manifest](evidence-manifest.md).
+
 ## Resource payload consumers
 
 Direct callers of the generic key lookup/read helpers show that records are passed through format-specific loaders rather than treated as one undifferentiated database. The loaders below allocate/cache by resource key, validate a four-byte payload tag with `FUN_0040d040`, then interpret relative offsets inside the decoded record.

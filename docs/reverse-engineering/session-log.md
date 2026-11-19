@@ -1,5 +1,42 @@
 # Session log
 
+## 2026-11-19 — combat trace and movie decoder availability
+
+Two tasks were completed from the older recommendation list in
+`preservation-architecture.md`, rather than the next two items in
+`session-handoff.md`; this selection-order deviation is recorded. Task 1
+continued static analysis of the combat scheduling candidate. REA inspected
+`FUN_00428c50` and helper `FUN_00439b40`; the trace did not establish the
+reported pause's cause or duration. Classification remains Unknown and no
+timing change was made. Evidence IDs:
+`ev_ad039d629e674b1b5a538f21b048367f8042e1d0ec668e27483d8c9dcddd12c3`,
+`ev_271ca86904263fbe7efa3bc07006e973c93ffb59cedbad3c61bb33724f2b9e3e`,
+`ev_e5366a68205f5ccc4e09a69ac53d21e01c8722126d9602be6427bd53cb4631ab`,
+and `ev_0dec7d921a2caa913ca6ebbbdada05019129be9a5a2efb66a48921830927021d`.
+
+Task 2 checked installed FFmpeg 9.0.2 decoder registration and found
+`svq1` and `adpcm_ima_qt`. This establishes decoder availability only; no
+movie playback test or Rust backend choice was made. The report is durable at
+`docs/reverse-engineering/movie-backend-evaluation.md`, SHA-256
+`fa29f60d5bc7995f5264519e0dbccca48385cbe7d57c6b421c546979062aa4e7`.
+
+The REA bundle is durable at
+`runtime-data/evidence/septerra-rea-session-20261119-combat-pause.evidence.json`
+(4 records, 291,666 bytes; SHA-256
+`941c0affbea9566df2f88d5f4ebae93aefecd7acd0a170cd6914ec660bdc158b`), and
+the Evidence IDs are indexed in `evidence-manifest.md`. The bundle contains
+the complete analysis/view records. REA closed cleanly (`open=false`,
+`cleanup_pending=false`); Ghidra 12.1.4 and configured Java 21.0.13 were
+available. The executable hash matched its recorded SHA-256. Rust/Cargo are
+1.99.0 and shell Java is 27.0.1. FFmpeg console output is re-derivable; no
+volatile artifact remains at risk.
+
+No tests were run and no Divergences were introduced. The installation and
+executable were read only; no assets were copied, no saves were read,
+created, or modified, and the original game was not run. At the user's
+direction, the handoff-recommended HotKeys fallback re-check and Input
+acceptance criteria are deferred to the next session.
+
 ## 2026-11-18 — Input policy review and movie metadata
 
 Task 1 was the handoff-recommended Input design review. The user approved the

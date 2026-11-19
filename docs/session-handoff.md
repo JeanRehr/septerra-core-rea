@@ -120,10 +120,10 @@ end goal is a source-available revival with clear QoL improvements.
 
 ## Current REA/Ghidra/environment state
 
-- Live `binary_session` on 2026-11-18 reports REA `rea-agents` 6.9.0,
-  `open=false`, and `cleanup_pending=false`; Ghidra 12.1.4 is available and
-  REA verified configured Java 21.0.13. This session did not open a target
-  or create REA Evidence. Shell Java is OpenJDK 27.0.1.
+- Live `binary_session` on 2026-11-19 reports REA `rea-agents` 6.9.0,
+  `open=false`, and `cleanup_pending=false` after this session's read-only
+  analysis. Ghidra 12.1.4 is available and REA verified configured Java
+  21.0.13. Shell Java is OpenJDK 27.0.1.
 - Ghidra 12.1.4 headless executable is present at
   `/home/jeanr/programming/mcp/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless`.
 - Rust and Cargo are 1.99.0. The installed `septerra.exe` was hashed
@@ -132,39 +132,38 @@ end goal is a source-available revival with clear QoL improvements.
 
 ## Last session
 
-Date: 2026-11-18. Task 1 was the handoff-recommended Input design review. The
-user approved the policy with two edits: choosing compiled defaults for the
-Classic profile is an Intended divergence from this install's INI behavior,
-and the direct initialized-byte Evidence ID is cited. No controls behavior
-or acceptance tests were implemented. The INI-versus-fallback discrepancy
-remains unresolved; a new backlog item calls for re-checking the fallback
-through REA.
+Date: 2026-11-19. Two handoff-recommended tasks were completed, but they were
+selected from the older recommendation list in `preservation-architecture.md`
+instead of the next two items in this handoff; this task-selection order
+deviation is recorded for transparency. Task 1 continued static tracing of
+the combat scheduling candidate. REA inspected `FUN_00428c50` and its call to
+`FUN_00439b40`; this did not establish the cause or duration of the reported
+pause. The issue remains Unknown and runtime observation remains deferred
+until the reimplementation has a comparable combat state machine. New REA
+Evidence IDs are `ev_ad039d629e674b1b5a538f21b048367f8042e1d0ec668e27483d8c9dcddd12c3`,
+`ev_271ca86904263fbe7efa3bc07006e973c93ffb59cedbad3c61bb33724f2b9e3e`,
+`ev_e5366a68205f5ccc4e09a69ac53d21e01c8722126d9602be6427bd53cb4631ab`, and
+`ev_0dec7d921a2caa913ca6ebbbdada05019129be9a5a2efb66a48921830927021d`.
 
-Task 2 inspected movie metadata. This was Recommended next work item 3;
-recommended item 2 (combat pause correlation) was skipped, a task-selection
-order deviation recorded for transparency. Read-only FFprobe n9.0.2 metadata
-identified 13 QuickTime-family files with SVQ1 video (320x192 or 320x240,
-15 fps) and stereo IMA4 audio at 44,100 Hz. No decoder playback test or
-backend selection was made. Summary: `docs/reverse-engineering/movie-metadata-findings.md`,
-SHA-256 `0d6892e5bf2ddd4a124da2884ae502293559e1509ffb96370461c5b88ff888a0`.
+Task 2 evaluated installed decoder availability. FFmpeg 9.0.2 advertises
+`svq1` and `adpcm_ima_qt`, making it a candidate for the identified streams;
+movie playback and Rust binding/backend selection remain unverified. The
+read-only check is summarized in
+`docs/reverse-engineering/movie-backend-evaluation.md`, SHA-256
+`fa29f60d5bc7995f5264519e0dbccca48385cbe7d57c6b421c546979062aa4e7`.
 
-Existing Evidence used for the compiled defaults remains durable: the
-one-record bundle is 4,777 bytes, SHA-256
-`b2eb262a99b7fcfb792f86ae1e90e6cdb3243e0694bb3dce27518e93830daf9f`, and
-Evidence ID `ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50`
-is indexed in the Evidence manifest. No new REA Evidence was created.
-FFprobe output is re-derivable from the external install; there are no other
-volatile artifacts or unresolved persistence risks.
-
-Environment check: REA 6.9.0 reports `open=false`,
-`cleanup_pending=false`; Ghidra 12.1.4 and configured Java 21.0.13 are
-available. The executable hash matches the recorded SHA-256. Rust/Cargo are
-1.99.0; shell Java is 27.0.1. No tests were run. The install was read only,
-no movie data was copied or extracted, no user saves were read/created/
-modified, and the original game was not run. No implemented divergence was
-introduced; the approved Input divergence remains a design decision pending
-implementation. The previous completion record is in
-`reverse-engineering/session-log.md`.
+REA 6.9.0 reports `open=false` and `cleanup_pending=false`; Ghidra 12.1.4 and
+configured Java 21.0.13 are available. The executable hash matches the
+recorded SHA-256. Rust/Cargo are 1.99.0; shell Java is 27.0.1. The REA bundle
+is durable at `runtime-data/evidence/septerra-rea-session-20261119-combat-pause.evidence.json`
+(4 records, 291,666 bytes, SHA-256
+`941c0affbea9566df2f88d5f4ebae93aefecd7acd0a170cd6914ec660bdc158b`).
+FFmpeg command output is re-derivable; no other volatile artifacts remain at
+risk. No tests were run. The install and executable were read only; no assets
+were copied, no user saves were read/created/modified, and the original game
+was not run. No Divergences were introduced. At the user's direction, the
+HotKeys fallback re-check and Input acceptance criteria remain the next
+session's work.
 
 ## Divergences / intended changes
 
@@ -177,16 +176,18 @@ stated.
 | # | Behavior | Classification | Rationale / evidence | Toggle? | Default | Status |
 |---|---|---|---|---|---|---|
 
-No implemented divergences are recorded yet.
-The user-approved Classic profile deliberately selects compiled defaults
-instead of this installation's INI values. This is an **Intended divergence
-from this installation's INI behavior**, not an implemented behavior change;
-no table row is added until implementation. The compiled defaults are
+No implemented divergences are recorded yet. The user-approved Classic
+profile uses this installation's INI values when readable and falls back to
+compiled defaults only when the INI is absent or unreadable; reset-to-classic
+restores those same values. The INI values' intent remains **Unknown**. This
+selection is not an Intended divergence from the installation's INI behavior,
+and no table row is added before implementation. Compiled fallback values are
 supported by `ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50`
 (initialized bytes at `0x4a43f8`, 2026-11-17); controls-design context is
 `ev_ab17eb75ac5d23f9e52b24d90fb9c6b4bb7badf9bcd99af3bc5b6b0cbb21bc62`.
 Configurable remapping and gamepad support remain **Intended** new
-capabilities, not bug fixes.
+capabilities, not bug fixes. Modern remaps are stored as TOML in the modern
+OS user configuration directory, outside the game installation.
 
 Classification values:
 
@@ -313,10 +314,10 @@ behavior.
    to compare against. Static tracing of the candidate action/update path may
    continue opportunistically; do not change combat timing before
    classification.
-3. **Movie backend evaluation:** the 13 indexed movies were identified as
-   QuickTime-family files with SVQ1 video and stereo IMA4 audio. Evaluate
-   decoder/backend support before choosing a binding; playback remains
-   unverified and no movie data belongs in the repository.
+3. **Movie backend evaluation:** FFmpeg 9.0.2 advertises SVQ1 and QuickTime
+   IMA ADPCM decoders. Decoder availability is established; playback and
+   Rust binding/backend selection remain unverified. See
+   `docs/reverse-engineering/movie-backend-evaluation.md`.
 4. *(Reserved)* "Sea of others" — the user has additional QoL/bug items not
    yet itemized. Ask the user to enumerate and prioritize before adding them.
 
@@ -336,9 +337,9 @@ above but not dropped:
 
 ## Evidence durability
 
-Status: **Prior Evidence bundles and the new HotKeys byte observation are
-durable.** Live REA status on 2026-11-18 was `open=false`,
-`cleanup_pending=false`; this session created no REA Evidence.
+Status: **Prior Evidence bundles, the HotKeys byte observation, and the
+2026-11-19 combat trace bundle are durable.** Live REA status after close on
+2026-11-19 was `open=false`, `cleanup_pending=false`.
 Durable root: `runtime-data/evidence/` (ignored by Git). Tracked manifest:
 `docs/reverse-engineering/evidence-manifest.md`. It indexes all prior REA
 bundles and IDs.
@@ -386,17 +387,33 @@ FFprobe console output is not retained and can be re-derived from the external
 installation without extracting streams. No volatile artifact remains at
 risk.
 
+The 2026-11-19 combat REA bundle is durable at
+`runtime-data/evidence/septerra-rea-session-20261119-combat-pause.evidence.json`
+(4 records, 291,666 bytes, SHA-256
+`941c0affbea9566df2f88d5f4ebae93aefecd7acd0a170cd6914ec660bdc158b`) and is
+indexed in `docs/reverse-engineering/evidence-manifest.md`. Its Evidence IDs
+are listed in the last-session record above. The Ghidra session was closed;
+reanalyze the verified executable through REA to reproduce the static trace.
+The FFmpeg decoder availability note is durable at
+`docs/reverse-engineering/movie-backend-evaluation.md`, SHA-256
+`fa29f60d5bc7995f5264519e0dbccca48385cbe7d57c6b421c546979062aa4e7`;
+decoder output can be re-derived from the installed FFmpeg without opening
+movie files.
+
 ## Blockers, open questions, and limits
 
 - REA 6.9.0 reports `open=false` and `cleanup_pending=false`; Ghidra 12.1.4
-  and configured Java 21.0.13 are available. This session did not open a
-  target. Shell Java is 27.0.1. No active REA/Ghidra session or cleanup
-  blocker remains.
-- **HotKeys discrepancy (open):** the durable REA byte observation records
-  executable defaults `Q/A/Z/W/E/R/T/Y/Y/U/X`; the shipped INI has
-  Player3/FormParty/Run values that produce `Q/A/Y/W/E/R/T/Z/Z/U/X`. Whether
-  the difference is deliberate or a recording error remains unresolved.
-  Re-check the executable fallback through REA before Input implementation.
+  and configured Java 21.0.13 are available. This session opened the verified
+  target read-only and closed it after exporting Evidence. Shell Java is
+  27.0.1. No active REA/Ghidra session or cleanup blocker remains.
+- **HotKeys intent (Unknown):** the durable REA byte observation records
+  executable fallback defaults `Q/A/Z/W/E/R/T/Y/Y/U/X`; the shipped INI has
+  Player3/FormParty/Run values that produce `Q/A/Y/W/E/R/T/Z/Z/U/X`. The
+  approved Classic profile uses the readable INI values and uses compiled
+  defaults only when it is absent or unreadable. Whether the overrides were
+  deliberate or a recording error remains unresolved. Compiled defaults are
+  supported by Evidence ID
+  `ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50`.
 - **Save-root uncertainty (open):** both `savedata/` and `Game/savedata/`
   exist; runtime save root unconfirmed. Resolve before save-format work.
 - The inspector decoded all 807 selector-1 records to their indexed lengths
@@ -427,17 +444,18 @@ risk.
 2. Define and independently review Input acceptance criteria for the
    approved Classic/remapping/gamepad design before implementation.
 3. Defer combat-pause runtime observation until the reimplementation has a
-   state machine suitable for comparison. Continue static tracing
-   opportunistically; do not change timing before classification.
-4. Evaluate movie decoder/backend support using the recorded SVQ1 and IMA4
-   metadata; no binding or playback behavior is established yet.
+   state machine suitable for comparison. Static tracing so far has not
+   established causality or duration; do not change timing before
+   classification.
+4. Test movie playback with an appropriate FFmpeg integration before
+   selecting a Rust binding or platform backend. Decoder availability is
+   confirmed for SVQ1 and QuickTime IMA ADPCM, but playback is unverified.
 
 ## Boundary and test confirmation
 
-This session read `septerra.exe` for a read-only hash, `septerra.mft` for its
-movie filenames, and container/stream metadata for 13 indexed movies through
-FFprobe; movie payloads were not extracted. The REA target was not opened.
+This session opened `septerra.exe` read-only through REA/Ghidra and read the
+installed FFmpeg decoder inventory; it did not open or extract movie files.
 Nothing was written to the install and no assets were copied into the
 workspace. No user saves were read, created, or modified. No tests were run.
-The original executable was not run. No runtime observation was performed.
-The install boundary and save boundary were respected.
+The original executable was not run and no runtime observation was
+performed. The install boundary and save boundary were respected.

@@ -134,7 +134,7 @@ Static call-site analysis finds a DirectDraw path with 640x480 surfaces, 16-bit 
 5. Preserve visible behavior from supplied documentation as a set of explicit scenarios, but label each scenario as documented, statically confirmed, or runtime verified.
 6. Apply the correctness and test strategy below. Fixtures must be synthetic, independently authored, or created by the reimplementation; do not include copyrighted game assets or user saves without explicit authorization.
 
-## Input design proposal — approved 2026-11-18
+## Input design proposal — approved 2026-11-18; revised 2026-11-18
 
 This is a design proposal only; no controls behavior has been implemented.
 `core` owns device-independent `GameAction` identifiers and an `Input` port
@@ -144,34 +144,40 @@ integration, binding persistence, focus/capture handling, and translation
 from keyboard/gamepad/mouse events to logical actions. The adapter emits
 actions and movement intent; it never mutates World or Combat state.
 
-Using the compiled defaults as the initially selected Classic profile
-intentionally differs from this installation's INI values
-(`Player3Select = Y`, `FormPartySelect = Z`, `RunSelect = Z`). This is an
-**Intended divergence from this installation's INI behavior**; whether those
-INI values were deliberate or a recording error remains unresolved. The
-compiled defaults Q/A/Z/W/E/R/T/Y/Y/U/X were directly read at `0x4a43f8` on
-2026-11-17 (REA Evidence
+Classic means this installation's INI values, initially selected:
+`Q/A/Y/W/E/R/T/Z/Z/U/X` in action order. The compiled defaults
+`Q/A/Z/W/E/R/T/Y/Y/U/X` are fallback values only when the INI is absent or
+unreadable; reset-to-classic restores the INI values when available and uses
+the compiled defaults as fallback otherwise. Whether the INI overrides were
+deliberate or a recording error remains **Unknown**. The compiled defaults
+were directly read at `0x4a43f8` on 2026-11-17 (REA Evidence
 `ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50`;
 controls-design context: `ev_ab17eb75ac5d23f9e52b24d90fb9c6b4bb7badf9bcd99af3bc5b6b0cbb21bc62`).
 
 - Keep a **Classic** keyboard profile available and initially selected. The
-  original fixed movement bindings remain arrows plus I/J/K/L. Retain the
-  `[HotKeys]` action bindings and original default characters:
-  Player1Select Q, Player2Select A, Player3Select Z, SkillSelect W,
-  CardSelect E, ItemSelect R, EquipSelect T, FormPartySelect Y, RunSelect Y,
-  ExitSelect U, OptionSelect X. The two Y bindings are context-sensitive in
+  original fixed movement bindings remain arrows plus I/J/K/L. Classic
+  `[HotKeys]` values are Player1Select Q, Player2Select A, Player3Select Y,
+  SkillSelect W, CardSelect E, ItemSelect R, EquipSelect T, FormPartySelect Z,
+  RunSelect Z, ExitSelect U, OptionSelect X. In the compiled fallback,
+  Player3Select and FormPartySelect are both Y and are context-sensitive in
   the original dispatcher. T/W quick-save/load remain classic shortcuts,
   independent of `[HotKeys]`, and should be remappable in the new
   configuration.
-- Store modern remaps in a separate user configuration. Read the original
-  INI as input/reference; never edit it. Preserve the classic profile even
-  after a remap, and provide a reset-to-classic path.
+- Store modern remaps in a separate TOML file under the modern operating
+  system's user configuration directory, outside the game installation.
+  Read the original INI as input/reference; never edit it. Preserve the
+  Classic profile even after a remap, and provide a reset-to-classic path.
 - Add gamepad bindings and analog movement with an adjustable radial
-  deadzone (proposed initial default 0.20). Merge simultaneously held
+  deadzone (initial default 0.20, adjustable). Use the standard layout:
+  left stick and D-pad for movement; south/ A for confirm, east/ B for cancel,
+  west/ X for secondary action, north/ Y for tertiary action, bumpers for
+  previous/next, triggers for page/party actions, and Start/Back for menu
+  actions. Analog movement uses the left stick X/Y axes. Merge simultaneously held
   keyboard and gamepad actions with logical OR. Combine directional vectors,
   clamp to unit length, and avoid a false release/press when one device
   releases while another still holds the same action. These policies and
-  the initial deadzone were approved by the user on 2026-11-18.
+  the initial deadzone and standard gamepad layout were approved by the user
+  on 2026-11-18.
 - On focus loss, gamepad disconnect, or overlay/modal capture, clear that
   source's held state. On focus regain, require a fresh press before
   re-arming held actions. Route modal UI input through the Bevy UI focus
@@ -182,12 +188,13 @@ controls-design context: `ev_ab17eb75ac5d23f9e52b24d90fb9c6b4bb7badf9bcd99af3bc5
   optional pointer intent to `core`. Keep physical key codes, Bevy and
   `gilrs` types, and platform focus details in `desktop`.
 
-Classification if/when implemented: choosing the compiled-default Classic
-profile over this installation's INI values is an **Intended divergence**;
-configurable remapping and gamepad support are **Intended** new capabilities,
-not bug fixes. No implemented divergence entry is made until behavior is
-implemented. Implementation should log configurability, default profile,
-and user-approved acceptance criteria then.
+Classification if/when implemented: using the installed INI values for
+Classic preserves this installation's recorded behavior; the fallback uses
+compiled defaults when the INI is absent or unreadable. Configurable remapping
+and gamepad support are **Intended** new capabilities, not bug fixes. No
+implemented divergence entry is made until behavior is implemented.
+Implementation should log configurability, default profile, and
+user-approved acceptance criteria then.
 
 ## Correctness and test strategy
 
