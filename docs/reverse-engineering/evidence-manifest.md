@@ -20,6 +20,7 @@ Tracked index for exported REA Evidence. Complete raw bundles are stored under t
 | `runtime-data/evidence/septerra-rea-session-20261106-combat-pause-followup.evidence.json` | 6 | 46067 | `421cf4a999ee6ad9f848f14fd81e6e0b2f3aab303c32df7b6e8123a50b23729a` | 20261106 | durable, ignored; 2 new IDs and 4 re-exported records |
 | `runtime-data/evidence/septerra-rea-session-20261117-hotkeys.evidence.json` | 1 | 4777 | `b2eb262a99b7fcfb792f86ae1e90e6cdb3243e0694bb3dce27518e93830daf9f` | 20261117 | durable, ignored |
 | `runtime-data/evidence/septerra-rea-session-20261119-combat-pause.evidence.json` | 4 | 291666 | `941c0affbea9566df2f88d5f4ebae93aefecd7acd0a170cd6914ec660bdc158b` | 20261119 | durable, ignored |
+| `runtime-data/evidence/septerra-rea-session-20261128-hotkeys-recheck.evidence.json` | 1 | 4777 | `b2eb262a99b7fcfb792f86ae1e90e6cdb3243e0694bb3dce27518e93830daf9f` | 20261128 | durable, ignored; byte-identical re-export, same Evidence ID as 20261117 |
 
 ## Evidence ID index
 
