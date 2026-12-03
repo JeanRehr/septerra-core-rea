@@ -1,5 +1,46 @@
 # Session log
 
+## 2026-12-02 — combat state trace and movie codec recheck
+
+The user accepted two completed tasks after a task-selection clarification;
+they are recorded as user-directed. Task 1 continued static tracing of the
+combat state-path candidate. REA/Ghidra inspected `FUN_0042ad30`,
+`FUN_0042eb30`, `FUN_0042ee90`, and callers of `FUN_0042ad30`. One branch
+schedules actor events through `FUN_00428c50` using
+`(actor_counter - 2) * 0xfa`. The state-byte semantics, clock-unit
+conversion, relation to the reported post-attack pause, and elapsed time
+remain unknown. Classification remains Unknown; no runtime baseline or
+timing change was made. Evidence IDs:
+`ev_6336dfab588b857a05ad35ad8123f1282339667c516aa0357f9fe52b13e84760`,
+`ev_4e67a9ace43d91bd90748c1a5c712490d61da2c57987db18e1a10c3e874e9c7f`,
+`ev_9d74b100e8abfa7c1ef11bd069b4ebc037976dccb04c5b67359c55e82c8cfa2d`,
+and `ev_4e56e6d7e8969d93805e94d9abfd74d26494dd45e7d3a18837832a3276b00af4`.
+
+Task 2 re-read metadata from all 13 indexed movie files using FFprobe n9.0.2
+and checked the current FFmpeg n9.0.2 decoder listing. Each file reported
+SVQ1 video (`SVQ1`, 320 pixels wide, 15 fps) and stereo QuickTime IMA ADPCM
+audio (`ima4`, 44,100 Hz); both decoder entries are available. This did not
+test frame decoding/playback or select a Rust binding/backend. The updated
+summary is durable in `docs/reverse-engineering/movie-backend-evaluation.md`.
+
+The four-record REA Evidence bundle is durable at
+`runtime-data/evidence/septerra-rea-session-20261202-combat-followup.evidence.json`
+(34,214 bytes; SHA-256
+`d82991509191c49b5c10396a9ba1b2643aaeb80ce20663ba0fcf3c0c08358e51`) and
+indexed in `docs/reverse-engineering/evidence-manifest.md`. The combat note
+is in `docs/reverse-engineering/code-and-format-findings.md`. FFprobe and
+FFmpeg console output was not persisted; the metadata and decoder checks
+are re-derivable from the external installation with the documented
+metadata-only commands. The ephemeral Ghidra database was closed; REA reports
+`open=false`, `cleanup_pending=false`. No other volatile artifact remains
+at risk.
+
+No tests were run and no Divergences were introduced. The executable and
+movie metadata were read only; nothing was written to the install, no assets
+were copied, and no user saves were read, created, or modified. The original
+game was not run. The five install-context facts were already recorded in
+the handoff and remain unchanged.
+
 ## 2026-11-28 — Input acceptance criteria and HotKeys read
 
 Two tasks were selected from `session-handoff.md` Recommended next work:

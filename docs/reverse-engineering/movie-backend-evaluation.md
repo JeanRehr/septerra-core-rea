@@ -1,4 +1,4 @@
-# Movie backend evaluation — 2026-11-19
+# Movie backend evaluation — 2026-12-02
 
 ## Result
 
@@ -8,7 +8,7 @@ in the indexed movie metadata: `svq1` (Sorenson Video 1) and `adpcm_ima_qt`
 video and audio codecs. It does not establish successful playback, container
 compatibility for every movie, or a choice of Rust binding/platform backend.
 
-The prior read-only metadata inspection is summarized in
+The read-only metadata inspection is summarized in
 `movie-metadata-findings.md`: 13 QuickTime-family movies, SVQ1 video at 15 fps,
 and stereo IMA4 audio at 44,100 Hz. No movie was copied or extracted in this
 evaluation, and no playback test was run.
@@ -22,5 +22,23 @@ ffmpeg -version
 ffmpeg -hide_banner -decoders | rg -i 'svq1|ima4|adpcm_ima_qt'
 ```
 
-The recorded environment reported FFmpeg n9.0.2 and decoder rows for `svq1`
-and `adpcm_ima_qt`. This checks decoder registration only.
+On 2026-12-02, FFprobe n9.0.2 re-read stream metadata for all 13 indexed
+movie files directly from the external installation. Every file reported one
+`svq1` video stream (`SVQ1`, 320 pixels wide, 15 fps) and one stereo
+`adpcm_ima_qt` stream (`ima4`, 44,100 Hz); heights remain 192 or 240 as listed
+in `movie-metadata-findings.md`. FFmpeg's decoder listing contained both
+`svq1` and `adpcm_ima_qt`. This confirms the formats and decoder registration
+in the current environment, but it does not test decoding frames, playback,
+container compatibility under every file condition, or a Rust binding choice.
+The inspection was metadata-only and read-only: no movie was copied, extracted,
+or played.
+
+Re-derive the metadata from the external installation with FFprobe and a
+metadata-only `-show_entries format=...:stream=... -of json` query. Do not use
+stream-copy, frame-extraction, or output-file options. Recheck decoder
+registration with:
+
+```sh
+ffmpeg -version
+ffmpeg -hide_banner -decoders | rg -i 'svq1|ima4|adpcm_ima_qt'
+```

@@ -207,6 +207,30 @@ Evidence IDs are `ev_ad039d629e674b1b5a538f21b048367f8042e1d0ec668e27483d8c9dcdd
 `runtime-data/evidence/septerra-rea-session-20261119-combat-pause.evidence.json`;
 its hash and complete ID index are in the [Evidence manifest](evidence-manifest.md).
 
+### Combat state-path follow-up (REA static trace, 2026-12-02)
+
+REA decompilation of `FUN_0042ad30`, `FUN_0042eb30`, and `FUN_0042ee90`
+revisited the state-completion candidate. `FUN_0042ad30` dispatches on an
+actor animation/state byte and may schedule one or more actor events through
+`FUN_00428c50`; one branch supplies `(actor_counter - 2) * 0xfa` as the
+duration argument. The observed callers of `FUN_0042ad30` are
+`FUN_0042eb30` and `FUN_0042f170`. This is consistent with update-driven
+animation/event pacing, but the state-byte meanings, time-unit conversion,
+link to the reported attack, and total elapsed time remain unknown. No
+runtime baseline was taken and no timing behavior was changed.
+
+Classification remains **Unknown**. New REA Evidence IDs:
+`ev_6336dfab588b857a05ad35ad8123f1282339667c516aa0357f9fe52b13e84760`
+(`FUN_0042ad30` pseudocode),
+`ev_4e67a9ace43d91bd90748c1a5c712490d61da2c57987db18e1a10c3e874e9c7f`
+(`FUN_0042eb30` pseudocode),
+`ev_9d74b100e8abfa7c1ef11bd069b4ebc037976dccb04c5b67359c55e82c8cfa2d`
+(`FUN_0042ee90` pseudocode), and
+`ev_4e56e6d7e8969d93805e94d9abfd74d26494dd45e7d3a18837832a3276b00af4`
+(`FUN_0042ad30` callers). They are persisted in
+`runtime-data/evidence/septerra-rea-session-20261202-combat-followup.evidence.json`;
+the bundle hash and complete ID index are in the [Evidence manifest](evidence-manifest.md).
+
 ## Resource payload consumers
 
 Direct callers of the generic key lookup/read helpers show that records are passed through format-specific loaders rather than treated as one undifferentiated database. The loaders below allocate/cache by resource key, validate a four-byte payload tag with `FUN_0040d040`, then interpret relative offsets inside the decoded record.
