@@ -9,4 +9,6 @@ version = "0.1.0"
 
 [workspace.dependencies]
 septerra-core = { path = "crates/core" }
+serde = { version = "=1.0.229", features = ["derive"] }
+toml = "=0.5.11"
 

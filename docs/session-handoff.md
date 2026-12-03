@@ -126,55 +126,58 @@ end goal is a source-available revival with clear QoL improvements.
 
 ## Current REA/Ghidra/environment state
 
-- Live `binary_session` on 2026-12-03 reports REA `rea-agents` 6.9.0,
-  `open=false`, and `cleanup_pending=false` after the read-only analysis.
-  Ghidra 12.1.4 was used successfully; configured Java 21.0.13.0.3 remains
-  the latest provider-checked runtime. Shell Java is OpenJDK 27.0.1. A direct
-  shell `analyzeHeadless -version` probe previously could not create its user
-  config directory in the sandbox; REA's provider opened and analyzed the
-  target successfully.
-- Ghidra 12.1.4 headless executable is present at
-  `/home/jeanr/programming/mcp/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless`.
+- On 2026-12-03, live `binary_session` reported REA `rea-agents` 6.9.0,
+  `open=false`, `cleanup_pending=false`, and Ghidra available. No target was
+  opened for the Input task. The installed Ghidra headless executable is
+  present at
+  `/home/jeanr/programming/mcp/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless`;
+  its `application.properties` reports version 12.1.4. Shell Java is
+  OpenJDK 27.0.1. REA's configured Java 21.0.13.0.3 is from its prior
+  provider check and was not revalidated this session.
 - Rust and Cargo are 1.99.0. The installed `septerra.exe` was hashed
   read-only and matches SHA-256
   `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a`.
 
 ## Last session
 
-Date: 2026-12-03. Task 1 was the first unfinished item in this section and
-was handoff-recommended: re-check the HotKeys fallback through REA. REA/Ghidra
-opened the verified x86 executable read-only and reproduced
-`FUN_00442bf0`. The loader passes each initialized HotKeys global as the
-`GetPrivateProfileStringA` fallback, then uppercases and stores the first
-returned character. The fallback values remain supported by the existing
-initialized-byte Evidence; that identical byte read was not repeated. New
-Evidence `ev_f9746ff0947c30b579f220526246d76e2d78932dc98a16c0f32f0cc1873ef7f2`
-confirms the loader behavior. The user-reported installed INI values differ
-from those defaults, but why they differ remains Unknown. No runtime input
-was generated, and the INI was not read or modified.
+Date: 2026-12-03. Task 1 was handoff-recommended: implement Input using the
+reviewed criteria. The user approved the remaining assignments before work:
+LB/RB cycle targets or selections, LT/RT cycle party members, Start opens the
+in-game menu, and Back opens party/status. `crates/core/src/input.rs` now
+provides device-independent logical action edges, multi-source merging,
+movement/deadzone handling, modal UI action routing, and 640x480 viewport
+pointer mapping. `crates/desktop/src/input.rs` provides Classic INI fallback
+loading from an explicit root, fixed T/W shortcuts, the approved gamepad
+bindings, separate Classic and remappable active profiles, and TOML remap
+storage under the OS user configuration directory. The desktop event adapter
+accepts normalized key/button events; Bevy/gilrs device-event wiring remains
+unimplemented while `desktop` is still a placeholder. The approved mapping
+was recorded in `docs/input-acceptance-criteria.md` and
+`docs/preservation-architecture.md`.
 
-Task 2 was also handoff-recommended: implement Input under the reviewed
-criteria. It was selected but blocked before implementation because the
-individual trigger and Start/Back action assignments remain a user decision.
-No Input code or tests were added.
+`cargo test --workspace --offline` passed 9 desktop and 17 core tests, plus
+the tools and documentation test targets. These synthetic tests are
+verification, not REA Evidence. No new Evidence IDs were created. No
+Divergences were introduced; remapping and gamepad support remain Intended
+new capabilities. Task 2 was handoff-recommended: defer combat-pause runtime
+observation until a suitable combat state machine exists. It remains
+deferred/infeasible because no combat state machine is present; no other task
+was substituted.
 
-REA 6.9.0 opened the executable with Ghidra 12.1.4 and configured Java
-21.0.13.0.3; its SHA-256 matches the recorded target identity. After export,
-`open=false` and `cleanup_pending=false`. The one-record Evidence bundle is
-durable at
-`runtime-data/evidence/septerra-rea-session-20261203-hotkeys-recheck.evidence.json`
-(7,626 bytes; SHA-256
-`02a5c2cd1cef8f73f446639d8a4522b1af8929a06069894daceb6de248905bb5`) and is
-indexed in `docs/reverse-engineering/evidence-manifest.md`. The updated
-finding is in `docs/reverse-engineering/code-and-format-findings.md`.
-No other volatile artifact remains at risk.
+The live REA 6.9.0 session reported `open=false`, `cleanup_pending=false`,
+and Ghidra available. No target was opened for this task. Ghidra 12.1.4 is
+installed; shell Java is 27.0.1, while configured REA Java 21.0.13.0.3 was
+not revalidated. A read-only hash of the installed executable matches the
+recorded target identity. Source hashes are recorded in the Evidence
+durability section. Cargo output is under ignored, regenerable `target/`;
+the temporary synthetic TOML file was removed and tests can be rerun with the
+command above. No other volatile artifact remains at risk.
 
-No tests were run and no Divergences were introduced. Only the executable
-was read, through REA; nothing was written to the install, no assets were
-copied, and no user saves were read, created, or modified. The original game
-was not run. The five install-context observations supplied for the session
-were already present in this handoff and remain unchanged. The prior
-2026-12-02 completion record is in
+The executable was hashed read-only but not run; no install files were
+written, no assets were copied, and no user saves were read, created, or
+modified. Tests used synthetic input/configuration only. The five
+install-context observations supplied for the session were already present
+and remain unchanged. The prior 2026-12-03 HotKeys completion record is in
 `docs/reverse-engineering/session-log.md`.
 
 ## Divergences / intended changes
@@ -192,14 +195,15 @@ No implemented divergences are recorded yet. The user-approved Classic
 profile uses this installation's INI values when readable and falls back to
 compiled defaults only when the INI is absent or unreadable; reset-to-classic
 restores those same values. The INI values' intent remains **Unknown**. This
-selection is not an Intended divergence from the installation's INI behavior,
-and no table row is added before implementation. Compiled fallback values are
-supported by `ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50`
+implementation follows the approved INI/fallback behavior, so no divergence
+row is needed. Compiled fallback values are supported by
+`ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50`
 (initialized bytes at `0x4a43f8`, 2026-11-17); controls-design context is
 `ev_ab17eb75ac5d23f9e52b24d90fb9c6b4bb7badf9bcd99af3bc5b6b0cbb21bc62`.
-Configurable remapping and gamepad support remain **Intended** new
-capabilities, not bug fixes. Modern remaps are stored as TOML in the modern
-OS user configuration directory, outside the game installation.
+Configurable remapping and gamepad support are implemented in the input
+profile/adapter layer as **Intended** new capabilities, not bug fixes.
+Modern remaps are stored as TOML in the modern OS user configuration
+directory, outside the game installation.
 
 Classification values:
 
@@ -446,13 +450,30 @@ Evidence ID is `ev_f9746ff0947c30b579f220526246d76e2d78932dc98a16c0f32f0cc1873ef
 The Ghidra analysis database was closed after export. No other volatile
 artifact remains at risk.
 
+The 2026-12-03 Input implementation is durable in the workspace. SHA-256:
+`crates/core/src/input.rs`
+`cd93598109ccb46cf13d4a22801ada266c087a054e076f048df17fa50317cffd`;
+`crates/desktop/src/input.rs`
+`c3ec69e3518ed7c3cd4ab3e3091828141a27637c2d7957e5707ebfd896f5054b`;
+`docs/input-acceptance-criteria.md`
+`7de84c71f941e9b69e21b874768d12031cdc59a8079adaa8b7673605ca4ba7e4`;
+`docs/preservation-architecture.md`
+`a50e21e5dc235e6873e5a0de03e3fa017b93df7645f1d27c75c170d407d0965e`;
+and `Cargo.lock`
+`9e59914ecb36877dd3b7729e7b0d6c8e02a2813ff7687a5597bcc06486ca704c`.
+`cargo test --workspace --offline` output is re-derivable. Its temporary
+synthetic TOML file was removed; build output remains under ignored,
+workspace-local `target/` and is regenerable from the lockfile. No REA bundle
+or raw game artifact was created for Input, and no volatile artifact remains
+at risk.
+
 ## Blockers, open questions, and limits
 
-- REA 6.9.0 reports `open=false` and `cleanup_pending=false` after the
-  2026-12-03 HotKeys trace; Ghidra 12.1.4
-  and configured Java 21.0.13 are available. This session opened the verified
-  target read-only and closed it after exporting Evidence. Shell Java is
-  27.0.1. No active REA/Ghidra session or cleanup blocker remains.
+- REA 6.9.0 reports `open=false`, `cleanup_pending=false`, and Ghidra
+  available. The installed Ghidra version is 12.1.4. Shell Java is 27.0.1;
+  configured REA Java 21.0.13.0.3 was last provider-checked on 2026-12-03
+  before this session and was not revalidated. This session did not open a
+  REA target or create a cleanup blocker.
 - **HotKeys intent (Unknown):** the durable REA byte observation records
   executable fallback defaults `Q/A/Z/W/E/R/T/Y/Y/U/X`; the shipped INI has
   Player3/FormParty/Run values that produce `Q/A/Y/W/E/R/T/Z/Z/U/X`. The
@@ -484,27 +505,28 @@ artifact remains at risk.
 - Remaining technical uncertainty: absolute-path edge cases; malformed
   manifest and compressed-input behavior; save-field semantics and revision
   migrations; runtime save triggers/autosave cadence; resource payload schema
-  meanings; runtime input behavior; combat action-completion flow.
+  meanings; runtime input behavior; combat action-completion flow. The
+  desktop input adapter currently consumes normalized events; actual Bevy/
+  gilrs event capture and UI-focus integration remain to be wired.
 - No save file was opened or parsed. Resource-consumer and save-section
   observations are static code paths, not runtime observations.
 
 ## Recommended next work
 
-1. Resolve the remaining exact trigger and Start/Back action assignments
-   with the user, then implement Input using the reviewed criteria in
-   `docs/input-acceptance-criteria.md`. Do not infer these assignments.
-2. Defer combat-pause runtime observation until the reimplementation has a
+1. Defer combat-pause runtime observation until the reimplementation has a
    state machine suitable for comparison. Static tracing so far has not
    established causality or duration; do not change timing before
    classification.
-3. Test movie playback with an appropriate FFmpeg integration before
+2. Test movie playback with an appropriate FFmpeg integration before
    selecting a Rust binding or platform backend. Decoder availability is
    confirmed for SVQ1 and QuickTime IMA ADPCM, but playback is unverified.
 
 ## Boundary and test confirmation
 
-This session opened and analyzed `septerra.exe` read-only through REA/Ghidra.
-No movie or other game asset was read or copied. Nothing was written to the
-install. No user saves were read, created, or modified. No tests were run.
-The original executable was not run and no runtime observation was
-performed. The install boundary and save boundary were respected.
+This session hashed `septerra.exe` read-only to verify target identity; it did
+not open it in REA or run it. No movie or other game asset was read or copied.
+Nothing was written to the install. No user saves were read, created, or
+modified. Workspace tests used synthetic input and configuration; they wrote
+only regenerable build output and a temporary test file that was removed. No
+runtime observation was performed. The install and save boundaries were
+respected.

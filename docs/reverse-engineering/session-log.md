@@ -1,5 +1,49 @@
 # Session log
 
+## 2026-12-03 — Input implementation and combat-pause deferral
+
+Task 1 was handoff-recommended: implement Input using the reviewed criteria.
+The user resolved the open controller assignments before implementation:
+LB/RB cycle targets or selections, LT/RT cycle party members, Start opens the
+in-game menu, and Back opens party/status. Core now provides logical action
+edges and source merging, focus/modal capture behavior, movement aggregation
+and radial deadzone processing, and 640x480 pointer mapping. Desktop owns the
+Classic profile/INI fallback, fixed T/W shortcuts, the approved gamepad
+bindings, remappable active profiles, and TOML config persistence. The
+normalized event adapter is not yet wired to physical Bevy/gilrs polling or
+the Bevy UI focus layer. The user-approved mapping is recorded in
+`docs/input-acceptance-criteria.md` and `docs/preservation-architecture.md`.
+
+`cargo test --workspace --offline` passed 9 desktop tests and 17 core tests;
+the tools and doc-test targets also completed. Tests use synthetic inputs and
+configuration and are verification, not REA Evidence. No new Evidence IDs
+or Divergences were introduced. Task 2 was handoff-recommended: defer
+combat-pause observation until a suitable combat state machine exists. It
+remains deferred/infeasible because no such model exists in the workspace.
+No alternate task was selected.
+
+The Input implementation is durable in workspace files. SHA-256:
+`crates/core/src/input.rs`
+`cd93598109ccb46cf13d4a22801ada266c087a054e076f048df17fa50317cffd`;
+`crates/desktop/src/input.rs`
+`c3ec69e3518ed7c3cd4ab3e3091828141a27637c2d7957e5707ebfd896f5054b`;
+`docs/input-acceptance-criteria.md`
+`7de84c71f941e9b69e21b874768d12031cdc59a8079adaa8b7673605ca4ba7e4`;
+`docs/preservation-architecture.md`
+`a50e21e5dc235e6873e5a0de03e3fa017b93df7645f1d27c75c170d407d0965e`;
+`Cargo.lock`
+`9e59914ecb36877dd3b7729e7b0d6c8e02a2813ff7687a5597bcc06486ca704c`.
+Build output is under ignored, regenerable `target/`; the synthetic TOML
+test file was removed. No other volatile artifact remains at risk.
+
+REA 6.9.0 reports no open target and no pending cleanup; Ghidra 12.1.4 is
+available. Shell Java is 27.0.1; configured REA Java 21.0.13.0.3 was not
+revalidated during this session. The installed executable was hashed
+read-only and matches its recorded identity, but was not opened through REA
+or run. Nothing was written to the install, no assets were copied, and no
+user saves were read, created, or modified. Tests touched no install data or
+saves. The prior HotKeys fallback completion record follows below.
+
 ## 2026-12-03 — HotKeys fallback and Input blocker
 
 Task 1 was handoff-recommended: re-check the HotKeys fallback through REA.

@@ -134,9 +134,10 @@ Static call-site analysis finds a DirectDraw path with 640x480 surfaces, 16-bit 
 5. Preserve visible behavior from supplied documentation as a set of explicit scenarios, but label each scenario as documented, statically confirmed, or runtime verified.
 6. Apply the correctness and test strategy below. Fixtures must be synthetic, independently authored, or created by the reimplementation; do not include copyrighted game assets or user saves without explicit authorization.
 
-## Input design proposal — approved 2026-11-18; revised 2026-11-18
+## Input design proposal — approved 2026-11-18; revised 2026-12-03
 
-This is a design proposal only; no controls behavior has been implemented.
+This is the approved controls design; implementation status is tracked in the
+session handoff.
 `core` owns device-independent `GameAction` identifiers and an `Input` port
 trait (pressed/held/released actions, movement intent, optional pointer
 intent). `desktop` owns physical-device polling, Bevy input and `gilrs`
@@ -169,15 +170,18 @@ controls-design context: `ev_ab17eb75ac5d23f9e52b24d90fb9c6b4bb7badf9bcd99af3bc5
   Classic profile even after a remap, and provide a reset-to-classic path.
 - Add gamepad bindings and analog movement with an adjustable radial
   deadzone (initial default 0.20, adjustable). Use the standard layout:
-  left stick and D-pad for movement; south/ A for confirm, east/ B for cancel,
-  west/ X for secondary action, north/ Y for tertiary action, bumpers for
-  previous/next, triggers for page/party actions, and Start/Back for menu
-  actions. Analog movement uses the left stick X/Y axes. Merge simultaneously held
+  left stick and D-pad for movement; south/A for confirm, east/B for cancel,
+  west/X for secondary action, north/Y for tertiary action, LB/RB for
+  previous/next target or selection, LT/RT for previous/next party member,
+  Start to open the in-game menu, and Back to open party/status. The user
+  approved these assignments on 2026-12-03. Analog movement uses the left
+  stick X/Y axes. Merge simultaneously held
   keyboard and gamepad actions with logical OR. Combine directional vectors,
   clamp to unit length, and avoid a false release/press when one device
   releases while another still holds the same action. These policies and
   the initial deadzone and standard gamepad layout were approved by the user
-  on 2026-11-18.
+  on 2026-11-18; the specific LB/RB, LT/RT and Start/Back assignments were
+  approved on 2026-12-03.
 - On focus loss, gamepad disconnect, or overlay/modal capture, clear that
   source's held state. On focus regain, require a fresh press before
   re-arming held actions. Route modal UI input through the Bevy UI focus

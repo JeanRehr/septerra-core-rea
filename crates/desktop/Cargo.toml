@@ -8,3 +8,8 @@ license.workspace = true
 name = "desktop"
 path = "src/main.rs"
 
+[dependencies]
+septerra-core.workspace = true
+serde.workspace = true
+toml.workspace = true
+

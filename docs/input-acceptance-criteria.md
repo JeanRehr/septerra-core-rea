@@ -1,10 +1,10 @@
 # Input acceptance criteria
 
-Status: **Approved by the user on 2026-11-28** for future implementation
-planning. No Input behavior is implemented by this document.
+Status: **Approved by the user on 2026-11-28; open controller assignments
+resolved by the user on 2026-12-03.**
 
 These criteria turn the approved design in
-[preservation architecture](preservation-architecture.md#input-design-proposal--approved-2026-11-18-revised-2026-11-18)
+[preservation architecture](preservation-architecture.md#input-design-proposal--approved-2026-11-18-revised-2026-12-03)
 into observable checks. Tests must use synthetic inputs and run headlessly;
 they are verification, not REA Evidence.
 
@@ -28,9 +28,10 @@ they are verification, not REA Evidence.
    remap.
 4. **Gamepad layout and movement:** The left stick and D-pad provide
    movement. South/A is confirm, east/B is cancel, west/X is secondary
-   action, north/Y is tertiary action, bumpers are previous/next, triggers
-   serve page/party actions, and Start/Back serve menu actions. The left
-   stick uses an adjustable radial deadzone whose initial value is 0.20.
+   action, north/Y is tertiary action, LB/RB are previous/next target or
+   selection, LT/RT are previous/next party member, Start opens the in-game
+   menu, and Back opens party/status. The left stick uses an adjustable radial
+   deadzone whose initial value is 0.20.
 5. **Multiple input sources:** Simultaneous keyboard and gamepad actions
    merge with logical OR. Releasing one source does not emit a logical
    release while another source still holds that action. Directional inputs
@@ -45,9 +46,8 @@ they are verification, not REA Evidence.
 8. **Verification fixtures:** Headless tests use synthetic input events and
    settings only. They do not read original game assets or user saves.
 
-## Open mapping detail
+## Mapping decision
 
-The approved layout specifies the categories served by the triggers and
-Start/Back, but does not assign each individual button to a specific
-page/party or menu action. That mapping remains open for a later user
-decision; implementation must not infer it from this document.
+The user approved the modern ARPG mapping above on 2026-12-03. B remains the
+general cancel action; Back opens party/status. LB/RB cycle targets or
+selections, while LT/RT cycle party members.
