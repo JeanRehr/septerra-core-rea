@@ -133,26 +133,32 @@ end goal is a source-available revival with clear QoL improvements.
   `/home/jeanr/programming/mcp/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless`;
   its `application.properties` reports version 12.1.4. Shell Java is
   OpenJDK 27.0.1. REA's configured Java 21.0.13.0.3 is from its prior
-  provider check and was not revalidated this session.
+  provider check and was not revalidated this session. This session confirmed
+  the Ghidra launcher path exists but did not run it.
 - Rust and Cargo are 1.99.0. The installed `septerra.exe` was hashed
   read-only and matches SHA-256
   `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a`.
 
 ## Last session
 
-Date: 2026-12-03. Both selected tasks were handoff-recommended, in listed
-order. Task 1 was the combat-pause defer checkpoint: a source search found no
-combat state machine under `crates/core/src`, so runtime comparison remains
-deferred until one exists. No combat behavior was changed. Task 2 was the
-FFmpeg movie decode checkpoint: FFmpeg n9.0.2 decoded both streams from all 13
-installed movies to null output with exit status 0. This verifies demuxing and
-decoding, but not presentation, synchronization, seeking, game-loop playback,
-or Rust binding compatibility. The result and exact re-derivation command are
+Date: 2026-12-03. First-light was already complete. The combat-pause
+deferral checkpoint was completed in the preceding session and was not
+selected again; the workspace still has no combat state machine suitable for
+runtime comparison. The sole unfinished item in the exact Recommended next
+work list was selected as this session's task, source: handoff-recommended:
+test movie presentation, A/V synchronization, and seeking through FFmpeg.
+FFplay n9.0.2 opened one installed movie read-only at a five-second offset,
+played a three-second segment through SDL video/audio, and exited 0. Its
+runtime status showed both queues active and an A/V clock difference settling
+within approximately 70 ms of zero. FFprobe also read stream metadata for all
+13 installed movies. This establishes a representative FFplay presentation,
+clock-sync, and time-offset-open smoke check, not interactive keyboard
+seeking, all-title playback, the game's movie handoff, or a Rust binding or
+backend choice. The structural result and exact re-derivation command are
 durable in `docs/reverse-engineering/movie-backend-evaluation.md` (SHA-256
-`8b1169dc51d960feb30533ecc6551a00f524d8b0b5f91f01919c8a4eebee9eaf`). No
-new REA Evidence IDs or divergences were created. The FFmpeg console output
-was not retained; it is re-derivable with the documented command. No other
-volatile artifact remains at risk.
+`a7a5690507160e3ca9b7eabd3517d8e3f0909d60ac115fee61c802bc6a97eea`). FFplay's
+full console output was not retained; the check is re-derivable with that
+command. No new REA Evidence IDs or divergences were created.
 
 Live REA 6.9.0 reported `open=false`, `cleanup_pending=false`, and Ghidra
 available. No target was opened. Rust/Cargo are 1.99.0; shell Java is
@@ -160,10 +166,10 @@ OpenJDK 27.0.1. The Ghidra 12.1.4 headless launcher version probe could not
 run because it attempted to create a config directory under the user home;
 REA still reports the Ghidra provider available. The installed executable was
 hashed read-only and matches its recorded SHA-256. The five install-context
-facts supplied for this session are recorded above. No install files were
-written, no assets were copied or extracted, and no user saves were read,
-created, or modified. FFmpeg read the installed movie files directly and
-wrote only to its null muxer.
+facts supplied for this session are recorded above. FFprobe and FFplay read
+installed movie files directly. No game executable was run, no assets were
+copied or extracted, nothing was written to the install, and no user saves
+were read, created, or modified. No project tests were run.
 
 ## Divergences / intended changes
 
@@ -506,20 +512,22 @@ at risk.
 
 ## Recommended next work
 
-1. Defer combat-pause runtime observation until the reimplementation has a
-   state machine suitable for comparison. Static tracing so far has not
+1. Continue movie-backend evaluation with interactive seeking and broader
+   title coverage through an FFmpeg integration. FFmpeg decoded both streams
+   from all 13 movies, and FFplay presented one three-second segment after a
+   time-offset open with its A/V clock settling near zero. Interactive seeking,
+   all-title presentation, game-loop handoff, and Rust binding/backend
+   compatibility remain unverified. Keep the binding/backend choice open.
+2. Keep combat-pause runtime observation deferred until the reimplementation
+   has a state machine suitable for comparison. Static tracing has not
    established causality or duration; do not change timing before
    classification.
-2. Test movie frame/audio presentation, synchronization, and seeking through
-   an appropriate FFmpeg integration before selecting a Rust binding or
-   platform backend. Null-output decoding is verified, but playback behavior
-   remains unverified.
 
 ## Boundary and test confirmation
 
-This session hashed `septerra.exe` read-only to verify target identity; it did
-not open it in REA or run it. FFmpeg read the 13 installed movie files directly
-and decoded to its null muxer; no asset was copied, extracted, or written.
-Nothing was written to the install. No user saves were read, created, or
+This session did not hash, open, or run `septerra.exe`. FFprobe read metadata
+from all 13 installed movies; FFplay read and played a three-second segment
+from one installed movie. No asset was copied, extracted, or written, and
+nothing was written to the install. No user saves were read, created, or
 modified. No project tests or original-game runtime observation were
 performed. The install and save boundaries were respected.

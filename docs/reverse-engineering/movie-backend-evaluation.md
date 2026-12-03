@@ -63,3 +63,29 @@ registration with:
 ffmpeg -version
 ffmpeg -hide_banner -decoders | rg -i 'svq1|ima4|adpcm_ima_qt'
 ```
+
+## FFplay presentation and seek smoke check — 2026-12-03
+
+FFplay n9.0.2 opened `M1.DB` directly from the external installation with
+`-ss 5 -t 3 -autoexit`. It completed with exit status 0 through FFplay's SDL
+video/audio playback path. The runtime status showed both audio and video
+queues active; after initial buffering, FFplay's reported A/V clock difference
+settled within approximately 70 ms of zero. This checks a time-offset open
+(seek-to-start behavior), real-time presentation, and FFplay's runtime A/V
+clock handling for one representative movie. It does not test interactive
+keyboard seeking, every title's presentation, the original game's movie
+handoff, or any Rust binding/backend. Decoder and FFplay output were inspected
+in-session; the compact structural result and re-derivation command are
+preserved here. No movie was copied or extracted, nothing was written to the
+install, and no saves were accessed.
+
+Re-derive from the repository root (read-only external movie input; opens a
+video window and plays audio for about three seconds):
+
+```sh
+ffplay -autoexit -ss 5 -t 3 -stats "/data/SteamLibrary/steamapps/common/Septerra Core/M1.DB"
+```
+
+Expected: exit status 0 after the selected segment; stream information reports
+SVQ1 video at 320x240/15 fps and stereo QuickTime IMA ADPCM at 44,100 Hz;
+runtime stats show both queues active and A/V difference settling near zero.

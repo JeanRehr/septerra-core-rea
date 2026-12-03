@@ -1,5 +1,32 @@
 # Session log
 
+## 2026-12-03 — FFplay movie presentation and seek checkpoint
+
+First-light was already complete. The combat-pause deferral checkpoint had
+been completed in the preceding session and was not selected again; the
+workspace still has no combat state machine suitable for runtime comparison.
+The sole unfinished item in the handoff's exact Recommended next work list
+was handoff-recommended movie presentation, A/V synchronization, and seeking
+through FFmpeg. FFplay n9.0.2 opened one installed movie read-only at a
+five-second offset, played a three-second segment through SDL video/audio,
+and exited 0. Its status showed both queues active and the A/V clock
+difference settling within approximately 70 ms of zero. FFprobe read stream
+metadata for all 13 installed movies. This is a representative player smoke
+check; interactive keyboard seeking, all-title presentation, game-loop
+handoff, and Rust binding/backend compatibility remain unverified. No REA
+Evidence IDs or divergences were created.
+
+The structural result and re-derivation command are durable in
+`docs/reverse-engineering/movie-backend-evaluation.md` (SHA-256
+`a7a5690507160e3ca9b7eabd3517d8e3f0909d60ac115fee61c802bc6a97eea`). FFplay's
+full console output was not retained and can be re-derived with the documented
+command; REA's live status output was not persisted and can be queried again.
+REA 6.9.0 reported `open=false`, `cleanup_pending=false`, and Ghidra available.
+Ghidra's launcher path was present but not run; shell Java was OpenJDK 27.0.1.
+FFprobe and FFplay read installed movie files directly. No game executable was
+run, no assets were copied or extracted, nothing was written to the install,
+and no user saves were read, created, or modified. No project tests were run.
+
 ## 2026-12-03 — combat defer checkpoint and FFmpeg movie decode
 
 Both selected tasks were handoff-recommended, in listed order. Task 1
