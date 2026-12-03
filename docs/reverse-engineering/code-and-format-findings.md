@@ -121,6 +121,30 @@ procedure names are Ghidra-generated, and the decompilation does not fully
 resolve every mode branch to a user-facing menu label. No runtime key event
 was generated and the installed INI was not read or modified.
 
+### HotKeys fallback re-check (REA reproduction, 2026-12-03)
+
+REA/Ghidra re-opened the executable with the recorded SHA-256 and reproduced
+`FUN_00442bf0`. For each HotKeys key, the loader passes the current
+initialized global as `GetPrivateProfileStringA`'s fallback, then uppercases
+and stores the first returned character. The executable fallback characters
+remain established by the existing initialized-byte Evidence
+`ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50`;
+that identical byte read was not repeated. This confirms that readable INI
+values override the compiled fallback. The shipped INI values cited here are
+user-reported install observations, not REA Evidence. The loader trace does
+not establish why those values differ from the compiled defaults, so intent
+remains Unknown. No runtime input was generated, and the INI was not read or
+modified.
+
+New REA Evidence: `ev_f9746ff0947c30b579f220526246d76e2d78932dc98a16c0f32f0cc1873ef7f2`
+(`procedure_pseudo_code`, `0x442bf0`). It is exported in
+`runtime-data/evidence/septerra-rea-session-20261203-hotkeys-recheck.evidence.json`
+(7,626 bytes; SHA-256
+`02a5c2cd1cef8f73f446639d8a4522b1af8929a06069894daceb6de248905bb5`).
+The executable SHA-256 is
+`dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a`.
+See the [Evidence manifest](evidence-manifest.md) for the bundle and ID.
+
 Modern-control design is recorded in [preservation architecture](../preservation-architecture.md).
 It is not implemented. The user must approve the remaining acceptance
 criteria before implementation. If implemented, classic-scheme preservation

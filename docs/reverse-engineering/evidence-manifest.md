@@ -22,6 +22,7 @@ Tracked index for exported REA Evidence. Complete raw bundles are stored under t
 | `runtime-data/evidence/septerra-rea-session-20261119-combat-pause.evidence.json` | 4 | 291666 | `941c0affbea9566df2f88d5f4ebae93aefecd7acd0a170cd6914ec660bdc158b` | 20261119 | durable, ignored |
 | `runtime-data/evidence/septerra-rea-session-20261128-hotkeys-recheck.evidence.json` | 1 | 4777 | `b2eb262a99b7fcfb792f86ae1e90e6cdb3243e0694bb3dce27518e93830daf9f` | 20261128 | durable, ignored; byte-identical re-export, same Evidence ID as 20261117 |
 | `runtime-data/evidence/septerra-rea-session-20261202-combat-followup.evidence.json` | 4 | 34214 | `d82991509191c49b5c10396a9ba1b2643aaeb80ce20663ba0fcf3c0c08358e51` | 20261202 | durable, ignored |
+| `runtime-data/evidence/septerra-rea-session-20261203-hotkeys-recheck.evidence.json` | 1 | 7626 | `02a5c2cd1cef8f73f446639d8a4522b1af8929a06069894daceb6de248905bb5` | 20261203 | durable, ignored |
 
 ## Evidence ID index
 
@@ -162,6 +163,7 @@ Each row resolves an exported Evidence ID to its complete bundle, operation, and
 | `ev_e66e9c1a057c3f98aa7f01fd47bb35715b5e09c7b3107596fd19ad742acf72fc` | `runtime-data/evidence/septerra-rea-session-20261106-index-observations.evidence.json` | `read_bytes` | — | observed | `136e9ac91f9bec52a50a50154fd3c90837f469ebe06ab2eae4233559580af1da` |
 | `ev_e99af62bd9ae8e0c0de26042a2795135fb5092cf16406b56585cfba8b9908ad2` | `runtime-data/evidence/septerra-rea-session-20261106-rederived.evidence.json` | `inspect_managed_artifact` | — | observed | `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a` |
 | `ev_2fb3f39be3ad3e2b0c10cca314c5c6827b35a8a89ad104b689047a1c118cac46` | `runtime-data/evidence/septerra-rea-session-20261105-save-path.evidence.json` | `procedure_pseudo_code` | `0x446040` | observed | `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a` |
+
 | `ev_87ad2ccd88e334228de4ae1a94432ebfa1acb783b6c3f91a1a7d89be1631b045` | `runtime-data/evidence/septerra-rea-session-20261105-save-path.evidence.json` | `procedure_pseudo_code` | `0x445460` | observed | `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a` |
 | `ev_beb10e24bc77ccd07f46dcb3fefdabb2fb9726cc6bf00c5e29037a2628df222e` | `runtime-data/evidence/septerra-rea-session-20261105-save-path.evidence.json` | `procedure_pseudo_code` | `0x432870` | observed | `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a` |
 | `ev_e4c091ed28d7822228dd65eff35a21b946cac37a93c8fbd56291b99c17c03de1` | `runtime-data/evidence/septerra-rea-session-20261105-save-path.evidence.json` | `procedure_pseudo_code` | `0x431e20` | observed | `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a` |
@@ -288,6 +290,9 @@ SHA-256 is
 | `ev_cc049c97f5cc8840494d0248323886b254fce496a70f21cf17a9da55b7472bc0` | `procedure_pseudo_code` | `0x42fa60` | observed |
 | `ev_d21a1282df1e491dc8e48d5c7669df183c9fb4073714dbd911538711c37fd6ce` | `inspect_analysis_view` | `0x42ee90` | derived |
 | `ev_d224121777ae914da0ff05cf978367844099eba30afe1f95691783e15bc62e10` | `procedure_pseudo_code` | `0x42eb30` | observed |
+
+*** End of File
+
 | `ev_ddabe2c93daf5de798046a0e8dd940d2fc822ce5c6c544e74267dc9d981dc01c` | `procedure_callers` | `0x42b0f0` | observed |
 | `ev_eb7bc8a3c5fb637aa3158678fb394dda9edb453cbb0252bf5465697baeb8ee0c` | `procedure_pseudo_code` | `0x42a310` | observed |
 | `ev_f036872a5a08fa58bbcf58f1a0522b5d4f21f2a0e53988615a62c97ad445f905` | `analyze_function` | `0x42ee90` | observed |
@@ -330,3 +335,14 @@ single-bundle checkpoint.
 | `ev_cc049c97f5cc8840494d0248323886b254fce496a70f21cf17a9da55b7472bc0` | `procedure_pseudo_code` | `0x42fa60` | observed |
 | `ev_d0da0bc870c8af66a62521c7e7686aad670a2914afcf4f8cd1be2945dfd30885` | `procedure_pseudo_code` | `0x428c50` | observed |
 | `ev_d224121777ae914da0ff05cf978367844099eba30afe1f95691783e15bc62e10` | `procedure_pseudo_code` | `0x42eb30` | observed |
+
+## Supplemental Evidence ID index: HotKeys fallback re-check (2026-12-03)
+
+The one-record bundle is exported at
+`runtime-data/evidence/septerra-rea-session-20261203-hotkeys-recheck.evidence.json`
+for the same executable digest. Bundle SHA-256 is
+`02a5c2cd1cef8f73f446639d8a4522b1af8929a06069894daceb6de248905bb5`.
+
+| Evidence ID | Operation | Procedure / query | Confidence |
+|---|---|---|---|
+| `ev_f9746ff0947c30b579f220526246d76e2d78932dc98a16c0f32f0cc1873ef7f2` | `procedure_pseudo_code` | `0x442bf0` HotKeys INI loader | observed |

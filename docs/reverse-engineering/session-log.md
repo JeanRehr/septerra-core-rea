@@ -1,5 +1,40 @@
 # Session log
 
+## 2026-12-03 — HotKeys fallback and Input blocker
+
+Task 1 was handoff-recommended: re-check the HotKeys fallback through REA.
+REA/Ghidra 12.1.4 opened the verified x86 executable read-only (SHA-256
+`dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a`) and
+reproduced `FUN_00442bf0`. Each initialized HotKeys global is passed as the
+`GetPrivateProfileStringA` fallback; the first returned character is
+uppercased and stored. The fallback character bytes remain supported by
+existing Evidence `ev_428d7aeeeab488c73e8c99d7e21e01c3157932dbd56559c9bb82cf19ed57da50`;
+that identical read was not repeated. New Evidence
+`ev_f9746ff0947c30b579f220526246d76e2d78932dc98a16c0f32f0cc1873ef7f2`
+records the loader trace. The installed INI values are user-reported
+filesystem observations, not REA Evidence. The loader behavior is clear,
+but the reason those values differ from the compiled defaults remains
+Unknown. The INI was not read or modified.
+
+Task 2 was handoff-recommended: implement Input using the reviewed criteria.
+It was selected but blocked before implementation because the exact trigger
+and Start/Back action assignments remain a user decision. No Input code or
+tests were added.
+
+The one-record Evidence bundle is durable at
+`runtime-data/evidence/septerra-rea-session-20261203-hotkeys-recheck.evidence.json`
+(7,626 bytes; SHA-256
+`02a5c2cd1cef8f73f446639d8a4522b1af8929a06069894daceb6de248905bb5`) and is
+indexed in `docs/reverse-engineering/evidence-manifest.md`. REA 6.9.0 closed
+with `open=false`, `cleanup_pending=false`; configured Java was 21.0.13.0.3.
+No other volatile artifact remains at risk.
+
+No tests were run and no Divergences were introduced. Only the executable
+was read through REA; nothing was written to the install, no game assets
+were copied, and no user saves were read, created, or modified. The original
+game was not run. The five install-context observations were already present
+in the handoff and remain unchanged.
+
 ## 2026-12-02 — combat state trace and movie codec recheck
 
 The user accepted two completed tasks after a task-selection clarification;
