@@ -128,7 +128,7 @@ end goal is a source-available revival with clear QoL improvements.
 
 - On 2026-12-03, live `binary_session` reported REA `rea-agents` 6.9.0,
   `open=false`, `cleanup_pending=false`, and Ghidra available. No target was
-  opened for the Input task. The installed Ghidra headless executable is
+  opened this session. The installed Ghidra headless executable is
   present at
   `/home/jeanr/programming/mcp/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless`;
   its `application.properties` reports version 12.1.4. Shell Java is
@@ -140,45 +140,30 @@ end goal is a source-available revival with clear QoL improvements.
 
 ## Last session
 
-Date: 2026-12-03. Task 1 was handoff-recommended: implement Input using the
-reviewed criteria. The user approved the remaining assignments before work:
-LB/RB cycle targets or selections, LT/RT cycle party members, Start opens the
-in-game menu, and Back opens party/status. `crates/core/src/input.rs` now
-provides device-independent logical action edges, multi-source merging,
-movement/deadzone handling, modal UI action routing, and 640x480 viewport
-pointer mapping. `crates/desktop/src/input.rs` provides Classic INI fallback
-loading from an explicit root, fixed T/W shortcuts, the approved gamepad
-bindings, separate Classic and remappable active profiles, and TOML remap
-storage under the OS user configuration directory. The desktop event adapter
-accepts normalized key/button events; Bevy/gilrs device-event wiring remains
-unimplemented while `desktop` is still a placeholder. The approved mapping
-was recorded in `docs/input-acceptance-criteria.md` and
-`docs/preservation-architecture.md`.
+Date: 2026-12-03. Both selected tasks were handoff-recommended, in listed
+order. Task 1 was the combat-pause defer checkpoint: a source search found no
+combat state machine under `crates/core/src`, so runtime comparison remains
+deferred until one exists. No combat behavior was changed. Task 2 was the
+FFmpeg movie decode checkpoint: FFmpeg n9.0.2 decoded both streams from all 13
+installed movies to null output with exit status 0. This verifies demuxing and
+decoding, but not presentation, synchronization, seeking, game-loop playback,
+or Rust binding compatibility. The result and exact re-derivation command are
+durable in `docs/reverse-engineering/movie-backend-evaluation.md` (SHA-256
+`8b1169dc51d960feb30533ecc6551a00f524d8b0b5f91f01919c8a4eebee9eaf`). No
+new REA Evidence IDs or divergences were created. The FFmpeg console output
+was not retained; it is re-derivable with the documented command. No other
+volatile artifact remains at risk.
 
-`cargo test --workspace --offline` passed 9 desktop and 17 core tests, plus
-the tools and documentation test targets. These synthetic tests are
-verification, not REA Evidence. No new Evidence IDs were created. No
-Divergences were introduced; remapping and gamepad support remain Intended
-new capabilities. Task 2 was handoff-recommended: defer combat-pause runtime
-observation until a suitable combat state machine exists. It remains
-deferred/infeasible because no combat state machine is present; no other task
-was substituted.
-
-The live REA 6.9.0 session reported `open=false`, `cleanup_pending=false`,
-and Ghidra available. No target was opened for this task. Ghidra 12.1.4 is
-installed; shell Java is 27.0.1, while configured REA Java 21.0.13.0.3 was
-not revalidated. A read-only hash of the installed executable matches the
-recorded target identity. Source hashes are recorded in the Evidence
-durability section. Cargo output is under ignored, regenerable `target/`;
-the temporary synthetic TOML file was removed and tests can be rerun with the
-command above. No other volatile artifact remains at risk.
-
-The executable was hashed read-only but not run; no install files were
-written, no assets were copied, and no user saves were read, created, or
-modified. Tests used synthetic input/configuration only. The five
-install-context observations supplied for the session were already present
-and remain unchanged. The prior 2026-12-03 HotKeys completion record is in
-`docs/reverse-engineering/session-log.md`.
+Live REA 6.9.0 reported `open=false`, `cleanup_pending=false`, and Ghidra
+available. No target was opened. Rust/Cargo are 1.99.0; shell Java is
+OpenJDK 27.0.1. The Ghidra 12.1.4 headless launcher version probe could not
+run because it attempted to create a config directory under the user home;
+REA still reports the Ghidra provider available. The installed executable was
+hashed read-only and matches its recorded SHA-256. The five install-context
+facts supplied for this session are recorded above. No install files were
+written, no assets were copied or extracted, and no user saves were read,
+created, or modified. FFmpeg read the installed movie files directly and
+wrote only to its null muxer.
 
 ## Divergences / intended changes
 
@@ -358,6 +343,11 @@ Status: **Prior Evidence bundles, the HotKeys byte observation, the
 2026-12-02 combat follow-up, and the 2026-12-03 HotKeys loader trace are
 durable.** Live REA status after close on 2026-12-03 was `open=false`,
 `cleanup_pending=false`.
+The 2026-12-03 FFmpeg decode verification is not REA Evidence; its result and
+re-derivation command are durable in
+`docs/reverse-engineering/movie-backend-evaluation.md` (SHA-256
+`8b1169dc51d960feb30533ecc6551a00f524d8b0b5f91f01919c8a4eebee9eaf`). The
+console output was not retained and can be re-derived from that command.
 Durable root: `runtime-data/evidence/` (ignored by Git). Tracked manifest:
 `docs/reverse-engineering/evidence-manifest.md`. It indexes all prior REA
 bundles and IDs.
@@ -500,8 +490,11 @@ at risk.
   is deferred until the reimplementation has a combat state machine suitable
   for comparison. Do not change combat timing until classified.
 - Movie metadata confirms SVQ1 video and QuickTime IMA ADPCM audio in all 13
-  indexed movies; FFmpeg decoder registration is available. Playback and
-  Rust binding/backend selection remain unverified.
+  indexed movies. FFmpeg n9.0.2 decoded both streams from all 13 files to
+  null output; this is documented in
+  `docs/reverse-engineering/movie-backend-evaluation.md`. Frame/audio
+  presentation, synchronization, seeking, game-loop playback, and Rust
+  binding/backend selection remain unverified.
 - Remaining technical uncertainty: absolute-path edge cases; malformed
   manifest and compressed-input behavior; save-field semantics and revision
   migrations; runtime save triggers/autosave cadence; resource payload schema
@@ -517,16 +510,16 @@ at risk.
    state machine suitable for comparison. Static tracing so far has not
    established causality or duration; do not change timing before
    classification.
-2. Test movie playback with an appropriate FFmpeg integration before
-   selecting a Rust binding or platform backend. Decoder availability is
-   confirmed for SVQ1 and QuickTime IMA ADPCM, but playback is unverified.
+2. Test movie frame/audio presentation, synchronization, and seeking through
+   an appropriate FFmpeg integration before selecting a Rust binding or
+   platform backend. Null-output decoding is verified, but playback behavior
+   remains unverified.
 
 ## Boundary and test confirmation
 
 This session hashed `septerra.exe` read-only to verify target identity; it did
-not open it in REA or run it. No movie or other game asset was read or copied.
+not open it in REA or run it. FFmpeg read the 13 installed movie files directly
+and decoded to its null muxer; no asset was copied, extracted, or written.
 Nothing was written to the install. No user saves were read, created, or
-modified. Workspace tests used synthetic input and configuration; they wrote
-only regenerable build output and a temporary test file that was removed. No
-runtime observation was performed. The install and save boundaries were
-respected.
+modified. No project tests or original-game runtime observation were
+performed. The install and save boundaries were respected.

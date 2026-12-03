@@ -1,5 +1,29 @@
 # Session log
 
+## 2026-12-03 — combat defer checkpoint and FFmpeg movie decode
+
+Both selected tasks were handoff-recommended, in listed order. Task 1
+confirmed the combat-pause runtime comparison must remain deferred: no combat
+state machine exists under `crates/core/src`, so there is no reimplementation
+state to compare. No combat behavior was changed. Task 2 ran FFmpeg n9.0.2
+against all 13 installed movie files, decoding both streams from each to null
+output with exit status 0. This verifies demuxing and decoding, not frame/audio
+presentation, synchronization, seeking, game-loop playback, or Rust binding
+compatibility. No new REA Evidence IDs or divergences were created.
+
+The decode result and re-derivation command are durable in
+`docs/reverse-engineering/movie-backend-evaluation.md` (SHA-256
+`8b1169dc51d960feb30533ecc6551a00f524d8b0b5f91f01919c8a4eebee9eaf`). FFmpeg
+console output was not retained and can be re-derived with that command. No
+other volatile artifact remains at risk. REA 6.9.0 reported no open target,
+clean cleanup, and Ghidra available. No target was opened. The standalone
+Ghidra launcher version probe attempted to create a user-home config directory
+and failed; the REA provider remained available. The executable was hashed
+read-only and matched its recorded identity. FFmpeg read the installed movie
+files directly; no assets were copied or extracted. Nothing was written to
+the installation, and no user saves were read, created, or modified. No tests
+or original-game runtime observation were performed.
+
 ## 2026-12-03 — Input implementation and combat-pause deferral
 
 Task 1 was handoff-recommended: implement Input using the reviewed criteria.
