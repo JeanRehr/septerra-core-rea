@@ -9,6 +9,8 @@ name = "desktop"
 path = "src/main.rs"
 
 [dependencies]
+bevy.workspace = true
+ffmpeg-next.workspace = true
 septerra-core.workspace = true
 serde.workspace = true
 toml.workspace = true

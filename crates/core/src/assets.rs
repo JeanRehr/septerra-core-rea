@@ -90,12 +90,7 @@ impl Manifest {
                         line_no + 2
                     )));
                 }
-                (
-                    ManifestKind::Ordinary {
-                        selector,
-                    },
-                    &line[4..],
-                )
+                (ManifestKind::Ordinary { selector }, &line[4..])
             };
             let suffix = suffix.trim_start_matches(['\\', '/']);
             if suffix.is_empty() {

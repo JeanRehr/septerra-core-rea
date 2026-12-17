@@ -9,6 +9,24 @@ version = "0.1.0"
 
 [workspace.dependencies]
 septerra-core = { path = "crates/core" }
+bevy = { version = "=0.18.0", default-features = false, features = [
+    "2d_bevy_render",
+    "async_executor",
+    "bevy_asset",
+    "bevy_audio",
+    "bevy_input_focus",
+    "bevy_log",
+    "bevy_state",
+    "bevy_window",
+    "bevy_winit",
+    "default_font",
+    "multi_threaded",
+    "std",
+    "wayland",
+    "wav",
+    "x11",
+] }
+ffmpeg-next = { version = "=9.1.0", default-features = false, features = ["codec", "format", "software-scaling", "software-resampling"] }
 serde = { version = "=1.0.229", features = ["derive"] }
 toml = "=0.5.11"
 
