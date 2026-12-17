@@ -1,5 +1,39 @@
 # Session log
 
+## 2026-12-17 — FFmpeg seeking and combat-pause deferral
+
+First-light was already complete. The first two unfinished items in the
+handoff's exact Recommended next work list were selected in order; both were
+handoff-recommended. Task 1 continued movie-backend evaluation through FFmpeg
+9.1. Its decoder list includes `svq1` and `adpcm_ima_qt`; a read-only `-ss 5
+-t 2` seek/decode pass completed with exit status 0 for all 13 indexed movies.
+Interactive FFplay keyboard seeking could not be verified: the sandbox could
+not connect to its X11 display, and the escalated attempt returned no captured
+status or playback log. Task 1 remains blocked before its full checkpoint.
+Task 2 confirmed that combat-pause runtime observation remains deferred until
+the reimplementation has a suitable combat state machine; none exists under
+`crates/core/src`. No original-game runtime observation or combat change was
+made. The pause remains Unknown. No new REA Evidence IDs or divergences were
+created.
+
+The FFmpeg result and re-derivation commands are durable in
+`docs/reverse-engineering/movie-backend-evaluation.md` (SHA-256
+`df60028dc89a050106ec5b5c4dfa23af66354852210f5f14de0211e6887a26d6`). FFmpeg
+console output was not retained and can be re-derived there. The interactive
+attempt produced no captured log; it is explicitly unverified and has a
+re-derivation plan in that document. No other volatile artifact remains at
+risk.
+
+REA 6.9.0 reported `open=false`, `cleanup_pending=false`, and Ghidra available.
+No target was opened. Ghidra 12.1.4 is installed; shell Java is OpenJDK 27.0.1,
+and configured REA Java 21.0.13.0.3 was not revalidated. The installed
+executable hash matches its recorded identity. The five install-context facts
+remain in the handoff. FFmpeg read installed movies directly; no game
+executable was run, no movies were copied or extracted, nothing was written
+to the install, and no user saves were read, created, or modified. No project
+tests were run. The previous 2026-12-03 movie-presentation record was already
+present below and was not duplicated.
+
 ## 2026-12-03 — FFplay movie presentation and seek checkpoint
 
 First-light was already complete. The combat-pause deferral checkpoint had

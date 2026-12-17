@@ -89,3 +89,35 @@ ffplay -autoexit -ss 5 -t 3 -stats "/data/SteamLibrary/steamapps/common/Septerra
 Expected: exit status 0 after the selected segment; stream information reports
 SVQ1 video at 320x240/15 fps and stereo QuickTime IMA ADPCM at 44,100 Hz;
 runtime stats show both queues active and A/V difference settling near zero.
+
+## Current environment recheck — 2026-12-17
+
+The current installed FFmpeg is n9.1 (the prior evaluation used n9.0.2). Its
+decoder list still includes `svq1` and `adpcm_ima_qt`. A read-only seek/decode
+pass using `-ss 5 -t 2` and the null muxer completed with exit status 0 for
+all 13 indexed movies. This confirms seeking and decoding at the FFmpeg CLI
+level across the title set; it does not test presentation or interactive
+keyboard seeking.
+
+An interactive FFplay key-seek attempt could not be verified: the sandbox
+could not connect to its X11 display, and the escalated attempt returned no
+captured status or playback log. Do not treat interactive seeking as passed.
+Re-run the FFplay presentation check above on a host with working GUI access,
+focus the playback window, press Right to seek, and confirm the displayed
+playback position advances by the configured seek interval before quitting.
+
+Re-derive the current all-title FFmpeg check from the repository root with
+these read-only commands:
+
+```sh
+ffmpeg -version
+ffmpeg -hide_banner -decoders | rg -i 'svq1|adpcm_ima_qt'
+for f in M1.DB M2.DB M3.DB M4.DB M5.DB M6.DB M7.DB M8.DB M9A.DB M9B.DB MONOLITH.DB topware.db valkyrie.db; do
+  ffmpeg -v error -ss 5 -t 2 -i "/data/SteamLibrary/steamapps/common/Septerra Core/$f" -f null - || exit $?
+done
+```
+
+Expected: FFmpeg reports n9.1 and both decoder names; the loop exits 0 without
+decode errors. Inputs are read directly from the external installation. No
+movie files are copied or extracted, nothing is written to the installation,
+and no saves are accessed.
