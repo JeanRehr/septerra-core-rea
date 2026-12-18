@@ -1,3 +1,32 @@
+## 2026-12-18 — gamepad input, Gooey modal, and Bevy upgrade
+
+Two tasks were completed in handoff order, both handoff-recommended: wire
+gamepad events into the desktop input adapter, then route modal input through
+a focus-managed UI. Gamepad button, axis, and connection events now map to the
+approved controls, including stick/D-pad movement and focus/disconnect
+clearing. A Gooey pause dialog opens by Escape in the non-movie shell or the
+approved Start action; Resume and Cancel close it. Modal capture clears
+gameplay input and gates movie controls. The user approved Bevy 0.20.1 and
+Gooey 0.66.0 after review of the UI crate compatibility constraints.
+
+`cargo check --locked -p desktop`, `cargo test --locked -p desktop` (11
+passed), `cargo fmt --all -- --check`, and `git diff --check` passed. Tests
+use synthetic inputs. Physical controller behavior, interactive UI runtime,
+and cross-platform CI after the upgrade remain unverified. No new REA Evidence
+IDs were created; the implemented modern remapping/gamepad/modal behavior is
+the Intended divergence recorded in the handoff with its existing input
+Evidence references.
+
+Changed source and docs are durable in the workspace. `Cargo.lock` SHA-256:
+`19f50c454888593f4fba25c7ccaf48a94124b2969a23e83da40c3c34ab7c01de`.
+Build output is ignored under workspace `target/` and regenerable; the
+temporary synthetic TOML test file was removed. No required volatile artifact
+remains. REA 6.9.0 reported no open target and no pending cleanup; no target
+was opened. The installed executable was hashed read-only and matched its
+recorded identity, but was not run. Nothing was written to the install, no
+assets were copied or extracted, and no user saves were read, created, or
+modified. The preceding 2026-12-18 CI/REA record remains below once.
+
 ## 2026-12-18 — native CI and REA session-check handoff update
 
 One user-directed documentation task was completed: audit the handoff against

@@ -18,11 +18,14 @@ output pasted into issues or comments.
 - **Target executable:** `septerra.exe`, SHA-256
   `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a`
   (native x86 PE, DirectDraw / DirectSound / WinMM, no managed runtime).
-- **Language/framework:** Rust + Bevy 0.18.0, Cargo workspace,
+- **Language/framework:** Rust + Bevy 0.20.1, Gooey 0.66.0, Cargo workspace,
   ports-and-adapters with a headless `core`.
+- **Input status:** approved keyboard/gamepad mappings, controller event
+  wiring, and a Gooey modal focus path are implemented in `desktop`; physical
+  controller behavior and interactive UI runtime remain unverified.
 - **Open user-prioritized items:** the reported post-attack combat pause
-  (classification Unknown) and the modern-controls design (proposal awaiting
-  approval).
+  (classification Unknown; runtime comparison deferred until a combat state
+  machine exists).
 
 ## What this repository is
 

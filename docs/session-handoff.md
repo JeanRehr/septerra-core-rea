@@ -133,13 +133,14 @@ end goal is a source-available revival with clear QoL improvements.
   REA-dependent work. Do not open a target just to check connectivity.
 - On 2026-12-18, `binary_session(refresh_candidates=true)` responded from REA
   `rea-agents` 6.9.0 with `open=false`, `cleanup_pending=false`, and Ghidra
-  available; no target was opened. Ghidra 12.1.4 is installed (checked from
-  `application.properties`); Ghidra was not run. Shell Java is OpenJDK
-  27.0.1.1. Configured REA Java 21.0.13.1 was reported by the prior provider
-  check and was not rechecked. The installed `septerra.exe` was not hashed in
-  this session; its recorded SHA-256 remains
+  available; no target was opened. Ghidra 12.1.4 remains the last locally
+  verified version from `application.properties`; it was not run this session
+  and no Ghidra launcher was on `PATH`. Shell Java is OpenJDK 27.0.1.1.
+  Configured REA Java 21.0.13.1 was reported by the prior provider check and
+  was not rechecked. Rust/Cargo 1.99.0 were rechecked. The installed
+  `septerra.exe` was hashed read-only and matches
   `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a`.
-- Rust/Cargo 1.99.0 were last rechecked on 2026-12-17. Only
+- Only
   `x86_64-unknown-linux-gnu` is installed locally. The Linux host has FFmpeg 9.1
   development/runtime libraries (`libavcodec` 63.24.100, `libavformat`
   63.16.100, `libavutil` 61.19.100, `libswscale` 10.5.100, and
@@ -150,30 +151,37 @@ end goal is a source-available revival with clear QoL improvements.
 
 ## Last session
 
-Date: 2026-12-18. One task was selected and completed (user-directed): audit
-the handoff against recent CI commits, the approved input criteria, and the
-live REA/Ghidra status, then reconcile this handoff and the session log.
-Recent commits add native Linux x86_64, Windows x86_64 MSVC, macOS arm64, and
-macOS x86_64 jobs; each builds `desktop` and runs a synthetic FFmpeg decode
-probe. The user reports all jobs are green. The run status was not queried
-directly in this session, so this is user-reported verification, not REA
-Evidence. The native runner checkpoint is complete; no Actions or runner
-changes are currently planned. This does not establish Steam Deck device
-behavior.
+Date: 2026-12-18. Two tasks were completed in handoff order (both
+handoff-recommended): wire gamepad input into the desktop adapter, then route
+modal input through a focus-managed UI. The first adds Bevy gamepad button,
+axis, and connection event handling, approved control mappings, stick/D-pad
+movement, and focus/disconnect clearing. The second adds a Gooey pause dialog
+opened by Escape in the non-movie shell or by the approved Start action; its
+Resume and Cancel actions close it. Modal capture clears gameplay input, and
+movie controls are gated while the modal is open. The user approved upgrading
+the pinned framework to Bevy 0.20.1 and adding Gooey 0.66.0 after the selected
+UI libraries were found incompatible with the previous Bevy 0.18 pin.
 
-The approved input criteria cover focus/modal capture and routing modal UI
-input through the UI focus layer. The implementation path is recorded in
-`docs/preservation-architecture.md`; gamepad event capture and modal UI focus
-routing remain implementation work, not pending user decisions. Live REA
-status responded as recorded above; no target was opened, no Evidence IDs or
-divergences were created, and no tests were run. The current REA response is
-re-derivable with `binary_session`; no required volatile artifact remains.
-The prior 2026-12-17 completion record is already in
-`docs/reverse-engineering/session-log.md` and was not duplicated.
+`cargo check --locked -p desktop`, `cargo test --locked -p desktop` (11
+passed), `cargo fmt --all -- --check`, and `git diff --check` passed. Tests
+use synthetic inputs. No physical controller, interactive UI runtime, or
+cross-platform CI run was performed after the Bevy upgrade. No new REA
+Evidence IDs were created. The approved modern remapping, gamepad, and modal
+focus capabilities are recorded as an Intended divergence using the existing
+input Evidence IDs. The prior 2026-12-18 CI/REA session record remains in the
+session log once; it is not duplicated here.
 
-The install was not accessed or modified. No assets were copied or extracted,
-and no user saves were read, created, or modified. The original executable
-was not run.
+The REA status response is ephemeral and re-derivable with
+`binary_session`; no target was opened. The executable identity was hashed
+read-only and matched the recorded SHA-256. Build output is under ignored,
+workspace-local `target/` and regenerable from `Cargo.lock`; the synthetic
+temporary TOML file was removed by its test. Test and command output is
+re-derivable from the checks above. No REA bundle or raw game artifact was
+created, and no volatile artifact remains at risk.
+
+No install files were written, no assets were copied or extracted, and no
+user saves were read, created, or modified. The original executable was not
+run.
 
 ## Divergences / intended changes
 
@@ -185,9 +193,9 @@ stated.
 
 | # | Behavior | Classification | Rationale / evidence | Toggle? | Default | Status |
 |---|---|---|---|---|---|---|
+| 1 | Modern remapping, gamepad controls, and modal UI focus navigation | Intended | Deliberate modern input capability; original input paths are documented by REA Evidence `ev_ab17eb75ac5d23f9e52b24d90fb9c6b4bb7badf9bcd99af3bc5b6b0cbb21bc62`, `ev_b9fcb9783ddb38c1538d1c66ad305292cc8be63ce17ec2e46bb881cb77ca796e`, and `ev_fef48aa94d85e0cd45b13b3f7a274a2694d907307bfda8405896f538e4a9ebca`; modern behavior is defined in the approved `docs/input-acceptance-criteria.md` | Yes; Classic profile remains available | Classic keyboard profile; gamepad/UI controls available when present | Implemented in desktop adapter; hardware and interactive runtime verification remain open |
 
-No implemented divergences are recorded yet. The user-approved Classic
-profile uses this installation's INI values when readable and falls back to
+The user-approved Classic profile uses this installation's INI values when readable and falls back to
 compiled defaults only when the INI is absent or unreadable; reset-to-classic
 restores those same values. The INI values' intent remains **Unknown**. This
 implementation follows the approved INI/fallback behavior, so no divergence
@@ -242,8 +250,9 @@ Tests and test results never receive or substitute for REA Evidence IDs.
 
 ## Chosen language, architecture, and compatibility target
 
-- **Language/framework:** Rust with **Bevy 0.18+** (pin the minor version;
-  Bevy is pre-1.0 and API churn is real). The dialogue-heavy, turn-based RPG
+- **Language/framework:** Rust with **Bevy 0.20.1** pinned and
+  **bevy_gooey 0.66.0** pinned for desktop UI focus/navigation. Bevy is
+  pre-1.0 and API churn is real. The dialogue-heavy, turn-based RPG
   at 640×480 is not performance-bound; the language choice is driven by
   correctness under AI-assisted development, not performance. Rust's borrow
   checker and ownership model reject a large class of memory-safety and
@@ -257,8 +266,9 @@ Tests and test results never receive or substitute for REA Evidence IDs.
   not a surprise.
 - **Known risk (Bevy UI):** Bevy's UI layer is the weakest fit for a
   dialogue-heavy RPG. Mitigations: `bevy_talks` (dialogue graphs),
-  `bevy_ui_actions` (Morrowind-style dialogue interaction), `bevy_gooey`
-  (focus, skins, gamepad navigation, save-name fields). If UI assembly
+  `bevy_ui_actions` (Morrowind-style dialogue interaction, once a compatible
+  Bevy 0.20 release is available), and `bevy_gooey` 0.66.0 (focus, skins,
+  gamepad navigation, save-name fields). If UI assembly
   becomes the bottleneck, the framework is swappable at the presentation
   layer while `core` remains the correctness layer.
 - **Architecture:** Cargo workspace with ports-and-adapters and a headless
@@ -286,7 +296,7 @@ Tests and test results never receive or substitute for REA Evidence IDs.
   - Hard rule: Bevy, winit, gilrs, cpal, FFmpeg, and OS types must not leak
     into `core`. Gameplay and persistence logic must be testable without a
     window.
-- **Compatibility:** Bevy 0.18+ desktop targets — Linux x86_64, Windows
+- **Compatibility:** Bevy 0.20.1 desktop targets — Linux x86_64, Windows
   x86_64, macOS Apple Silicon and Intel, and Steam Deck (SteamOS/Linux
   x86_64). Internal resolution 640×480 with letterboxing and integer
   scaling. Convert RGB555/RGB565 source pixels to 32-bit at load; an
@@ -303,6 +313,10 @@ Tests and test results never receive or substitute for REA Evidence IDs.
 - **Current LZO binding:** `core` uses pinned pure-Rust `lzo` 0.1.4 with no
   native library requirement. Native Windows and macOS builds are reported
   green in CI.
+- **Current UI pins:** Bevy 0.20.1 and Gooey 0.66.0 compile on the local
+  Linux target. The available `bevy_ui_actions` 0.3.x line targets Bevy 0.19;
+  keep it out of the workspace until a Bevy 0.20-compatible version is
+  confirmed. Cross-platform CI for the new pin remains unverified.
 
 ## User-prioritized backlog
 
@@ -319,20 +333,28 @@ cross-platform build/runtime smoke verification, not Steam Deck hardware
 verification. This is core implementation, not a divergence from original
 behavior.
 
-1. **HotKeys intent (Unknown):** the executable fallback and INI loader
+1. **Bevy 0.20 compatibility:** run the native CI matrix after the approved
+   Bevy 0.20.1/Gooey 0.66.0 upgrade. Confirm compatible releases of
+   `bevy_talks` and `bevy_ui_actions` before adding those dialogue adapters;
+   the available `bevy_ui_actions` 0.3.x targets Bevy 0.19.
+2. **Headless game-session milestone:** implement the first deterministic
+   `GameSession`/clock boundary and a synthetic movement transition in
+   `core`, keeping Bevy types in `desktop`. Define its acceptance criteria
+   against the ports-and-adapters architecture before implementation.
+3. **HotKeys intent (Unknown):** the executable fallback and INI loader
    behavior are now established through REA. Why the user-reported installed
    INI values differ from the compiled defaults remains unknown. Do not
    repeat the identical fallback-byte read or change the INI.
-2. **Combat pause (~2–3 s), Unknown — deferred:** do not pursue a runtime
+4. **Combat pause (~2–3 s), Unknown — deferred:** do not pursue a runtime
    baseline until the reimplementation has enough of a combat state machine
    to compare against. Static tracing of the candidate action/update path may
    continue opportunistically; do not change combat timing before
    classification.
-3. **FFmpeg portability:** the Linux, Windows, and macOS native CI build and
+5. **FFmpeg portability:** the Linux, Windows, and macOS native CI build and
    synthetic decode smoke checkpoint is complete. Leave the runner matrix as
    configured unless concrete incompatibility evidence justifies a change.
    Steam Deck device/runtime behavior remains unverified.
-4. *(Reserved)* "Sea of others" — the user has additional QoL/bug items not
+6. *(Reserved)* "Sea of others" — the user has additional QoL/bug items not
    yet itemized. Ask the user to enumerate and prioritize before adding them.
 
 Analysis backlog retained from the prior handoff, lower priority than the
@@ -357,7 +379,8 @@ Status: **Prior Evidence bundles, the HotKeys byte observation, the
 durable.** Live REA status after close on 2026-12-03 was `open=false`,
 `cleanup_pending=false`.
 The 2026-12-17 FFmpeg command-line decode checks and 2026-12-17 app/build
-checks are not REA Evidence. The CLI findings and re-derivation commands are
+checks, and the 2026-12-18 desktop input checks, are not REA Evidence. The
+CLI findings and re-derivation commands are
 durable in `docs/reverse-engineering/movie-backend-evaluation.md` (SHA-256
 `df60028dc89a050106ec5b5c4dfa23af66354852210f5f14de0211e6887a26d6`). This
 console output was not retained; re-derive with the closeout commands. No new
@@ -455,6 +478,17 @@ Evidence ID is `ev_f9746ff0947c30b579f220526246d76e2d78932dc98a16c0f32f0cc1873ef
 The Ghidra analysis database was closed after export. No other volatile
 artifact remains at risk.
 
+The 2026-12-18 desktop input implementation is durable in `Cargo.toml`,
+`Cargo.lock`, `README.md`, `crates/desktop/Cargo.toml`,
+`crates/desktop/src/input.rs`, `crates/desktop/src/main.rs`, and
+`docs/preservation-architecture.md`; the current `Cargo.lock` SHA-256 is
+`19f50c454888593f4fba25c7ccaf48a94124b2969a23e83da40c3c34ab7c01de`.
+Synthetic tests and formatting/diff checks are verification, not REA Evidence;
+no new Evidence IDs or bundles were created. Their output can be re-derived
+with the commands in the session closeout. The temporary synthetic TOML test
+file was removed; ignored workspace `target/` output is regenerable. No
+volatile artifact remains at risk.
+
 The 2026-12-03 Input implementation is durable in the workspace. SHA-256:
 `crates/core/src/input.rs`
 `cd93598109ccb46cf13d4a22801ada266c087a054e076f048df17fa50317cffd`;
@@ -513,39 +547,38 @@ at risk.
 - Remaining technical uncertainty: absolute-path edge cases; malformed
   manifest and compressed-input behavior; save-field semantics and revision
   migrations; runtime save triggers/autosave cadence; resource payload schema
-  meanings; runtime input behavior; combat action-completion flow. The
-  approved input criteria cover the remaining gilrs gamepad capture and
-  modal UI-focus integration work.
+  meanings; physical-controller and interactive UI runtime behavior; combat
+  action-completion flow. Cross-platform CI after the Bevy 0.20.1 upgrade is
+  also unverified.
 - No save file was opened or parsed. Resource-consumer and save-section
   observations are static code paths, not runtime observations.
 
 ## Recommended next work
 
-The desktop root slice and the integrated M1.DB movie slice are complete.
-The user accepted `ffmpeg-next` 9.1 for this integration. Its maintenance-only
-status and Steam Deck runtime behavior remain material follow-up risks;
-native platform linking is covered by the green CI matrix reported by the
-user.
-
-1. **Wire gilrs gamepad input into the desktop adapter:** implement the
-   already-approved gamepad mapping, movement, and disconnect/focus handling
-   from `docs/input-acceptance-criteria.md`; keep physical-device types in
-   `desktop` and gameplay logic headless in `core`.
-2. **Route modal input through the UI focus layer:** integrate the approved
-   `bevy_ui_actions`/`bevy_gooey` focus path before gameplay input and verify
-   the existing focus/capture criteria with synthetic input.
+The prior recommendations to wire gamepad input and route modal input through
+the UI focus layer are complete at their stated synthetic-checkpoint. The
+first next task is user-directed by the revival goal and the now-approved
+framework change: run the native CI matrix with Bevy 0.20.1/Gooey 0.66.0 and
+confirm all configured targets build. Then implement the first deterministic
+headless `GameSession`/clock boundary and a synthetic movement transition in
+`core`, with acceptance criteria defined against the ports-and-adapters
+architecture. Keep Bevy out of `core`. Dialogue integrations remain gated
+only on finding compatible Bevy 0.20 releases of `bevy_talks` and
+`bevy_ui_actions`; do not add the known-incompatible `bevy_ui_actions` 0.3.x.
 
 Combat-pause runtime observation remains deferred until the reimplementation
 has a state machine suitable for comparison. Static tracing has not
 established causality or duration; do not change timing before classification.
 
-The native runner matrix and its synthetic FFmpeg probe are complete per the
-user's report. Do not revisit or change the workflow unless a runner fails or
-the compatibility target materially changes.
+The existing native runner matrix and synthetic FFmpeg probe were reported
+green before the Bevy 0.20.1 upgrade. Re-run the matrix for this material
+compatibility-target change; do not otherwise alter runner configuration
+unless a runner fails.
 
 ## Boundary and test confirmation
 
-This session did not access the installation or run the original executable.
-No install files were written, no assets were copied or extracted, and no user
-saves were read, created, or modified. No project tests were run. The install
-and save boundaries were respected.
+The install was accessed only to hash the executable read-only; it matched the
+recorded identity and was not run. No install files were written, no assets
+were copied or extracted, and no user saves were read, created, or modified.
+Synthetic desktop tests and formatting/diff checks were run; they used no game
+data or saves. The install and save boundaries were respected.

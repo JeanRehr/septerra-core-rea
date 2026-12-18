@@ -22,12 +22,13 @@ concurrency mistakes at compile time, which complements the test harness and
 Evidence discipline. The compiler is still not a substitute for verification,
 and the correctness strategy below governs behavioral correctness.
 
-Use **Bevy 0.18+** (pin the minor version; Bevy is pre-1.0 and API churn is
-real) as the cross-platform presentation framework with desktop targets for
-Linux, Windows, macOS, and Steam Deck. Use `bevy_talks` for branching
-dialogue graphs, `bevy_ui_actions` for Morrowind-style dialogue-box
-interaction, and `bevy_gooey` for menus, focus navigation, settings, and
-save-name fields. Use the `steamworks` crate (formerly `steamworks-rs`) for
+Use **Bevy 0.20.1** pinned as the cross-platform presentation framework with
+desktop targets for Linux, Windows, macOS, and Steam Deck. The desktop UI
+focus/navigation layer uses pinned `bevy_gooey` 0.66.0. Use `bevy_talks` for
+branching dialogue graphs and `bevy_ui_actions` for Morrowind-style
+dialogue-box interaction when compatible releases are available; use Gooey
+for menus, focus navigation, settings, and save-name fields. Use the
+`steamworks` crate (formerly `steamworks-rs`) for
 Steam Deck detection, cloud saves, and overlay. Bevy's UI layer is the
 known weak fit for a dialogue-heavy RPG; treat that as a managed risk (see
 Known risks), not a surprise. If Bevy UI becomes the bottleneck, the
@@ -66,10 +67,15 @@ Known risks for this architecture:
 - **Bevy pre-1.0:** API churn is real; pin `bevy` and the ecosystem crates
   (`bevy_talks`, `bevy_ui_actions`, `bevy_gooey`) to specific minor versions
   and record upgrade tests.
+- **UI crate compatibility:** the selected `bevy_gooey` 0.66.0 is built for
+  Bevy 0.20. The available `bevy_ui_actions` 0.3.x line targets Bevy 0.19;
+  do not add that incompatible line to this workspace. Verify a compatible
+  release or use Gooey/Bevy UI for dialogue-box interaction when that slice
+  is implemented.
 - **Bevy UI for a dialogue-heavy RPG:** the most expensive part of this
   framework for this genre. Mitigation: use `bevy_talks` (dialogue graphs),
-  `bevy_ui_actions` (dialogue interaction), and `bevy_gooey` (focus, skins,
-  gamepad navigation, save-name fields) rather than building UI from
+  a Bevy 0.20-compatible dialogue interaction crate if available, and
+  `bevy_gooey` (focus, skins, gamepad navigation, save-name fields) rather than building UI from
   primitives. If this still dominates cost, evaluate swapping the
   presentation layer while keeping `core` unchanged.
 - **FFmpeg binding fragmentation:** `ffmpeg-next` is maintenance-only,
@@ -79,7 +85,7 @@ Known risks for this architecture:
 ## Compatibility target
 
 Support Linux x86_64, Windows x86_64, macOS on Apple Silicon and Intel, and
-Steam Deck (Linux x86_64 on SteamOS), via Bevy 0.18+ desktop targets. Use a
+Steam Deck (Linux x86_64 on SteamOS), via Bevy 0.20.1 desktop targets. Use a
 640×480 internal resolution rendered to an offscreen target with
 letterboxing and integer scaling. Convert source RGB555/RGB565 pixels to
 32-bit at load, with an optional 555/565 quantization shader to preserve the
@@ -243,9 +249,11 @@ assertions only.
 - FFmpeg playback backend: verify codecs in shipped `.mov` files before
   choosing among `ffmpeg-next`, `rsmpeg`, `ffmpeg-the-third`, or a
   platform-native backend behind the `VideoPlayer` trait.
-- Bevy pinning: settle on a specific `bevy` minor version (0.18+ at present)
-  and matching minor versions of `bevy_talks`, `bevy_ui_actions`, and
-  `bevy_gooey`; record upgrade tests in the workspace.
+- Bevy 0.20.1 and Gooey 0.66.0 are pinned and compile on the local Linux
+  target. Verify the new pin on Windows and macOS native CI runners. Confirm
+  Bevy 0.20-compatible versions of `bevy_talks` and `bevy_ui_actions` before
+  wiring those dialogue integrations; keep all Bevy-dependent UI code in
+  `desktop`.
 - Steam Deck has known rough edges with audio-device change detection and
   occasional lag on native Linux builds. Keep any resulting handling in
   `desktop` `Input`/`Audio` adapters or other platform code, never `core`.

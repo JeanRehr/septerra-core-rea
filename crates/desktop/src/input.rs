@@ -665,6 +665,24 @@ mod tests {
     }
 
     #[test]
+    fn modal_ui_capture_routes_confirm_without_leaking_gameplay_action() {
+        let mut adapter = DesktopInputAdapter::new(None, None).unwrap();
+        adapter.gamepad_button_event("South", true);
+        assert!(adapter.advance().action(GameAction::Confirm).pressed);
+
+        adapter.set_modal_capture(true);
+        adapter.set_ui_actions([GameAction::Confirm]);
+        let frame = adapter.advance();
+        assert!(frame.action(GameAction::Confirm).released);
+        assert!(!frame.action(GameAction::Confirm).held);
+        assert!(frame.ui_action(GameAction::Confirm).pressed);
+
+        adapter.set_modal_capture(false);
+        adapter.set_ui_actions([]);
+        assert!(!adapter.advance().action(GameAction::Confirm).held);
+    }
+
+    #[test]
     fn remap_file_defaults_deadzone_for_older_configs_and_clamps_setting() {
         let old: RemapFile = toml::from_str("version = 1\n[bindings]\n").unwrap();
         assert_eq!(old.stick_deadzone, DEFAULT_STICK_DEADZONE);

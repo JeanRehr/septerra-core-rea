@@ -10,6 +10,7 @@ path = "src/main.rs"
 
 [dependencies]
 bevy.workspace = true
+bevy_gooey.workspace = true
 ffmpeg-next.workspace = true
 septerra-core.workspace = true
 serde.workspace = true

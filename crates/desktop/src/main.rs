@@ -3,10 +3,20 @@ use bevy::{
     asset::RenderAssetUsages,
     audio::{AudioPlayer, AudioSink, AudioSinkPlayback, AudioSource, PlaybackSettings},
     camera::{RenderTarget, visibility::RenderLayers},
-    input::{ButtonState, keyboard::KeyboardInput},
+    input::{
+        ButtonState,
+        gamepad::{
+            GamepadAxis, GamepadAxisChangedEvent, GamepadButton, GamepadButtonStateChangedEvent,
+            GamepadConnection, GamepadConnectionEvent,
+        },
+        keyboard::KeyboardInput,
+    },
     prelude::*,
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
     window::WindowFocused,
+};
+use bevy_gooey::{
+    Activate, Cancel, Dialog, GooeyPlugins, button, dialog, heading, menu, observe, panel,
 };
 use septerra_core::{assets::Install, input::InputFrame, ports::VideoPlayer};
 use std::{env, path::PathBuf, sync::Arc, time::Duration};
@@ -32,7 +42,15 @@ struct MovieUi {
 struct DesktopInput {
     adapter: input::DesktopInputAdapter,
     keyboard_focused: bool,
+    gamepad: Option<Entity>,
+    left_stick: septerra_core::input::Vec2,
+    dpad_buttons: std::collections::BTreeSet<GamepadButton>,
     frame: InputFrame,
+}
+
+#[derive(Resource, Default)]
+struct PauseUi {
+    open: bool,
 }
 
 fn main() {
@@ -76,6 +94,9 @@ fn main() {
         .insert_resource(DesktopInput {
             adapter: desktop_input,
             keyboard_focused: true,
+            gamepad: None,
+            left_stick: septerra_core::input::Vec2::ZERO,
+            dpad_buttons: Default::default(),
             frame: InputFrame::default(),
         })
         .init_resource::<MovieUi>()
@@ -88,8 +109,10 @@ fn main() {
             }),
             ..default()
         }))
+        .add_plugins(GooeyPlugins)
         .add_systems(Startup, setup_presentation)
-        .add_systems(Update, (poll_keyboard, update_movie).chain())
+        .add_systems(Update, (poll_gamepad, poll_keyboard, update_movie).chain())
+        .init_resource::<PauseUi>()
         .run();
 }
 
@@ -171,12 +194,29 @@ fn poll_keyboard(
     mut keyboard_events: MessageReader<KeyboardInput>,
     mut focus_events: MessageReader<WindowFocused>,
     mut desktop_input: ResMut<DesktopInput>,
+    mut pause_ui: ResMut<PauseUi>,
+    mut commands: Commands,
+    startup: Res<StartupMessage>,
 ) {
+    let mut open_pause = false;
     for event in focus_events.read() {
         desktop_input.keyboard_focused = event.focused;
         desktop_input.adapter.set_keyboard_focus(event.focused);
+        let gamepad_active = event.focused && desktop_input.gamepad.is_some();
+        desktop_input.adapter.set_gamepad_connected(gamepad_active);
+        if !event.focused {
+            desktop_input.left_stick = septerra_core::input::Vec2::ZERO;
+            desktop_input.dpad_buttons.clear();
+        }
     }
     for event in keyboard_events.read() {
+        if !startup.is_movie
+            && desktop_input.keyboard_focused
+            && event.state == ButtonState::Pressed
+            && event.key_code == KeyCode::Escape
+        {
+            open_pause = true;
+        }
         if !desktop_input.keyboard_focused || event.repeat {
             continue;
         }
@@ -186,6 +226,198 @@ fn poll_keyboard(
             .keyboard_event(&key_binding_name(event.key_code), pressed);
     }
     desktop_input.frame = desktop_input.adapter.advance().clone();
+    open_pause |= desktop_input
+        .frame
+        .action(septerra_core::input::GameAction::OpenGameMenu)
+        .pressed;
+    if open_pause && !pause_ui.open {
+        open_pause_dialog(&mut commands, &mut pause_ui, &mut desktop_input);
+        // The Start/Escape press that opened the modal must not reach gameplay.
+        desktop_input.frame = desktop_input.adapter.advance().clone();
+    }
+}
+
+fn open_pause_dialog(
+    commands: &mut Commands,
+    pause_ui: &mut PauseUi,
+    desktop_input: &mut DesktopInput,
+) {
+    if pause_ui.open {
+        return;
+    }
+    pause_ui.open = true;
+    desktop_input.adapter.set_modal_capture(true);
+    commands.spawn((
+        dialog(),
+        observe(close_pause_on_cancel),
+        children![(
+            panel(),
+            children![
+                heading("Paused"),
+                (
+                    menu(),
+                    children![(button("Resume"), observe(close_pause_on_resume))]
+                )
+            ]
+        )],
+    ));
+}
+
+fn close_pause_on_cancel(
+    cancel: On<Cancel>,
+    mut commands: Commands,
+    mut pause_ui: ResMut<PauseUi>,
+    mut desktop_input: ResMut<DesktopInput>,
+) {
+    close_pause_dialog(
+        cancel.entity,
+        &mut commands,
+        &mut pause_ui,
+        &mut desktop_input,
+    );
+}
+
+fn close_pause_on_resume(
+    _: On<Activate>,
+    mut commands: Commands,
+    dialog_entity: Single<Entity, With<Dialog>>,
+    mut pause_ui: ResMut<PauseUi>,
+    mut desktop_input: ResMut<DesktopInput>,
+) {
+    close_pause_dialog(
+        *dialog_entity,
+        &mut commands,
+        &mut pause_ui,
+        &mut desktop_input,
+    );
+}
+
+fn close_pause_dialog(
+    entity: Entity,
+    commands: &mut Commands,
+    pause_ui: &mut PauseUi,
+    desktop_input: &mut DesktopInput,
+) {
+    commands.entity(entity).despawn();
+    pause_ui.open = false;
+    desktop_input.adapter.set_modal_capture(false);
+}
+
+/// Select one connected controller and translate Bevy's gilrs-backed events
+/// into the adapter's stable, device-independent binding names.
+fn poll_gamepad(
+    mut connections: MessageReader<GamepadConnectionEvent>,
+    mut buttons: MessageReader<GamepadButtonStateChangedEvent>,
+    mut axes: MessageReader<GamepadAxisChangedEvent>,
+    mut desktop_input: ResMut<DesktopInput>,
+) {
+    for event in connections.read() {
+        match event.connection {
+            GamepadConnection::Connected { .. } if desktop_input.gamepad.is_none() => {
+                desktop_input.gamepad = Some(event.gamepad);
+                let active = desktop_input.keyboard_focused;
+                desktop_input.adapter.set_gamepad_connected(active);
+            }
+            GamepadConnection::Disconnected if desktop_input.gamepad == Some(event.gamepad) => {
+                desktop_input.gamepad = None;
+                desktop_input.left_stick = septerra_core::input::Vec2::ZERO;
+                desktop_input.dpad_buttons.clear();
+                desktop_input.adapter.set_gamepad_connected(false);
+            }
+            _ => {}
+        }
+    }
+
+    let Some(selected) = desktop_input.gamepad else {
+        return;
+    };
+    for event in buttons.read().filter(|event| event.entity == selected) {
+        let binding = gamepad_button_name(event.button);
+        if let Some(binding) = binding {
+            desktop_input
+                .adapter
+                .gamepad_button_event(binding, event.state == ButtonState::Pressed);
+        }
+        match event.button {
+            GamepadButton::DPadUp
+            | GamepadButton::DPadDown
+            | GamepadButton::DPadLeft
+            | GamepadButton::DPadRight => {
+                if event.state == ButtonState::Pressed {
+                    desktop_input.dpad_buttons.insert(event.button);
+                } else {
+                    desktop_input.dpad_buttons.remove(&event.button);
+                }
+            }
+            _ => {}
+        }
+    }
+    for event in axes.read().filter(|event| event.entity == selected) {
+        match event.axis {
+            GamepadAxis::LeftStickX => desktop_input.left_stick.x = event.value,
+            GamepadAxis::LeftStickY => desktop_input.left_stick.y = -event.value,
+            _ => {}
+        }
+    }
+    let dpad = septerra_core::input::Vec2 {
+        x: desktop_input
+            .dpad_buttons
+            .contains(&GamepadButton::DPadRight) as u8 as f32
+            - desktop_input
+                .dpad_buttons
+                .contains(&GamepadButton::DPadLeft) as u8 as f32,
+        y: desktop_input
+            .dpad_buttons
+            .contains(&GamepadButton::DPadDown) as u8 as f32
+            - desktop_input.dpad_buttons.contains(&GamepadButton::DPadUp) as u8 as f32,
+    };
+    let stick = desktop_input.left_stick;
+    desktop_input.adapter.set_gamepad_movement(stick, dpad);
+}
+
+fn gamepad_button_name(button: GamepadButton) -> Option<&'static str> {
+    Some(match button {
+        GamepadButton::South => "South",
+        GamepadButton::East => "East",
+        GamepadButton::West => "West",
+        GamepadButton::North => "North",
+        GamepadButton::LeftTrigger => "LeftBumper",
+        GamepadButton::RightTrigger => "RightBumper",
+        GamepadButton::LeftTrigger2 => "LeftTrigger",
+        GamepadButton::RightTrigger2 => "RightTrigger",
+        GamepadButton::Start => "Start",
+        GamepadButton::Select => "Back",
+        GamepadButton::DPadUp => "DPadUp",
+        GamepadButton::DPadDown => "DPadDown",
+        GamepadButton::DPadLeft => "DPadLeft",
+        GamepadButton::DPadRight => "DPadRight",
+        _ => return None,
+    })
+}
+
+#[cfg(test)]
+mod input_tests {
+    use super::gamepad_button_name;
+    use bevy::input::gamepad::GamepadButton;
+
+    #[test]
+    fn bevy_gamepad_buttons_map_to_approved_logical_bindings() {
+        let cases = [
+            (GamepadButton::South, "South"),
+            (GamepadButton::East, "East"),
+            (GamepadButton::West, "West"),
+            (GamepadButton::North, "North"),
+            (GamepadButton::LeftTrigger, "LeftBumper"),
+            (GamepadButton::RightTrigger, "RightBumper"),
+            (GamepadButton::LeftTrigger2, "LeftTrigger"),
+            (GamepadButton::RightTrigger2, "RightTrigger"),
+            (GamepadButton::Start, "Start"),
+            (GamepadButton::Select, "Back"),
+        ];
+        for (button, expected) in cases {
+            assert_eq!(gamepad_button_name(button), Some(expected));
+        }
+    }
 }
 
 fn key_binding_name(key: KeyCode) -> String {
@@ -276,10 +508,10 @@ fn setup_presentation(
     commands.spawn((
         Text2d::new(text),
         TextFont {
-            font_size,
+            font_size: FontSize::Px(font_size),
             ..default()
         },
-        TextLayout::new_with_justify(Justify::Center),
+        TextLayout::justify(Justify::Center),
         Transform::from_xyz(0.0, y, 2.0),
         RenderLayers::layer(1),
     ));
@@ -293,7 +525,11 @@ fn update_movie(
     mut images: ResMut<Assets<Image>>,
     mut sinks: Query<&AudioSink>,
     mut exit: MessageWriter<AppExit>,
+    pause_ui: Res<PauseUi>,
 ) {
+    if pause_ui.open {
+        return;
+    }
     let Some(info) = player.info() else {
         return;
     };
@@ -357,7 +593,7 @@ fn update_movie(
     if movie_ui.current_frame != Some(frame_index) {
         let frame = player.frame_at(movie_ui.elapsed).ok().flatten();
         if let (Some(handle), Some(frame)) = (movie_ui.frame_image.clone(), frame)
-            && let Some(image) = images.get_mut(&handle)
+            && let Some(mut image) = images.get_mut(&handle)
         {
             image.data = Some(frame);
             movie_ui.current_frame = Some(frame_index);
