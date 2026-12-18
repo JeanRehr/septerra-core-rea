@@ -63,8 +63,27 @@ jobs:
           "VCPKG_ROOT=$env:VCPKG_ROOT" >> $env:GITHUB_ENV
           & "$env:VCPKG_ROOT\vcpkg.exe" install "ffmpeg[avcodec,avformat,swresample,swscale]:x64-windows"
 
-      - name: Install macOS FFmpeg libraries
-        if: runner.os == 'macOS'
+      - name: Install Intel macOS FFmpeg libraries
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        id: intel-ffmpeg
+        uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-name: ffmpeg
+          create-args: >-
+            -c conda-forge
+            ffmpeg=9.1.0
+            pkg-config
+          init-shell: none
+          cache-environment: true
+
+      - name: Set Intel macOS FFmpeg paths
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        run: |
+          echo "FFMPEG_DIR=${{ steps.intel-ffmpeg.outputs.environment-path }}" >> "$GITHUB_ENV"
+          echo "PKG_CONFIG_PATH=${{ steps.intel-ffmpeg.outputs.environment-path }}/lib/pkgconfig" >> "$GITHUB_ENV"
+
+      - name: Install Apple Silicon macOS FFmpeg libraries
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
         run: brew install ffmpeg pkg-config
 
       - name: Build desktop
