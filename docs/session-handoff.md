@@ -132,46 +132,58 @@ end goal is a source-available revival with clear QoL improvements.
   present at
   `/home/jeanr/programming/mcp/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless`;
   its `application.properties` reports version 12.1.4. Shell Java is
-  OpenJDK 27.0.1; REA's configured Java 21.0.13.0.3 remains a prior provider
-  check and was not revalidated. Ghidra was not run. The installed
+  OpenJDK 27.0.1.1; the prior live provider check reported configured REA
+  Java 21.0.13.1. That configured Java was not rechecked in this turn.
+  Ghidra was not run. The installed
   `septerra.exe` was hashed
   read-only and matches SHA-256
   `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a`.
-- Rust/Cargo 1.99.0 is the previously recorded toolchain version; it was not
-  rechecked this session.
+- Rust/Cargo 1.99.0 were rechecked this session (`rustc` and `cargo` 1.99.0).
+  Only `x86_64-unknown-linux-gnu` is installed. The Linux host has FFmpeg 9.1
+  development/runtime libraries (`libavcodec` 63.24.100, `libavformat`
+  63.16.100, `libavutil` 61.19.100, `libswscale` 10.5.100, and
+  `libswresample` 7.6.100). No MinGW compiler, Windows FFmpeg libraries, or
+  macOS SDK/FFmpeg libraries were available. Linux x86_64 build/link passed;
+  Windows and macOS cross-target verification is blocked on those missing
+  prerequisites.
 
 ## Last session
 
-Date: 2026-12-17. First-light was already complete. The first two unfinished
-items in the exact Recommended next work list were selected, in order; both
-were handoff-recommended. Task 1 continued movie-backend evaluation through
-FFmpeg: the installed n9.1 build lists `svq1` and `adpcm_ima_qt`, and a
-read-only `-ss 5 -t 2` seek/decode pass completed with exit 0 for all 13
-indexed movies. Interactive FFplay keyboard seeking could not be verified:
-the sandbox could not connect to its X11 display, and the escalated attempt
-returned no captured status or playback log. Task 1 remains blocked before its
-full checkpoint. Task 2 confirmed the combat-pause runtime observation remains
-deferred because `crates/core/src` contains no combat state machine suitable
-for comparison; no original-game runtime observation was made. The combat
-pause remains Unknown and no timing change was made. No new REA Evidence IDs
-or divergences were created.
+Date: 2026-12-17. First-light was complete. Task 1 was handoff-recommended:
+verify FFmpeg portability. `cargo build -p desktop` built and linked on Linux
+x86_64 with the installed FFmpeg 9.1 libraries, the target triple shared by
+Steam Deck. This does not establish Steam Deck runtime behavior. Checks for
+`x86_64-pc-windows-gnu` and `x86_64-apple-darwin` stopped because their Rust
+`core`/`std` targets are not installed. Only the Linux target is installed;
+MinGW and platform FFmpeg libraries/SDKs are also absent. Task 1 remains
+blocked until those prerequisites are supplied; do not repeat the same checks
+before the environment changes.
 
-The current FFmpeg result and re-derivation commands are durable in
-`docs/reverse-engineering/movie-backend-evaluation.md` (SHA-256
-`df60028dc89a050106ec5b5c4dfa23af66354852210f5f14de0211e6887a26d6`). The
-FFmpeg console output was not retained; the decoder and all-title checks can
-be re-derived with the documented commands. The interactive attempt has no
-captured log and remains unverified; re-run it with working GUI access as
-documented there. No other volatile artifact remains at risk.
+Task 2 was handoff-recommended and reached its bounded keyboard-input
+checkpoint. The desktop app now forwards Bevy `KeyboardInput` and
+`WindowFocused` messages to `DesktopInputAdapter`, initializes the adapter
+from the explicit install root, and retains the latest logical `InputFrame`.
+`cargo check -p desktop`, `cargo build -p desktop`, `cargo fmt --all -- --check`,
+and `git diff --check` passed. No project tests or runtime input checks were
+run. Gilrs/gamepad event capture and modal UI focus integration remain open.
+No new REA Evidence IDs or divergences were created.
 
-Live REA 6.9.0 reported `open=false`, `cleanup_pending=false`, and Ghidra
-available. No target was opened. Ghidra 12.1.4 is installed, and shell Java
-is OpenJDK 27.0.1; the configured REA Java 21.0.13.0.3 was not revalidated.
-The executable hash matches its recorded SHA-256. The five install-context
-facts supplied for this session remain recorded above. FFmpeg read the
-installed movies directly. No game executable was run, no assets were copied
-or extracted, nothing was written to the install, and no user saves were
-read, created, or modified. No project tests were run.
+The source change is durable in `crates/desktop/src/main.rs` (SHA-256
+`9d9a2f8724cda3629900b0785708bd2217b3b87d26a7b060f460aeff16e98860`). Build
+output is under ignored, workspace-local `target/` and is regenerable from
+`Cargo.lock`. Cross-target Cargo dependency downloads are in the external
+Cargo cache and are regenerable from the lockfile. Command output was not
+retained and can be re-derived with the closeout commands. No temporary
+artifact or new REA Evidence bundle was created.
+
+REA 6.9.0 reported `open=false`, `cleanup_pending=false`, and Ghidra available;
+no target was opened. Ghidra 12.1.4 is installed. Shell Java is OpenJDK
+27.0.1.1; configured REA Java 21.0.13.1 was reported by the prior provider
+check and was not rechecked this turn. Cargo and rustc are 1.99.0. The
+executable hash matches its recorded identity. The five install-context facts
+remain recorded above. The original executable was not run; only its hash was
+read. No assets were copied or extracted, nothing was written to the install,
+and no user saves were read, created, or modified.
 
 ## Divergences / intended changes
 
@@ -291,10 +303,10 @@ Tests and test results never receive or substitute for REA Evidence IDs.
   optional quantization shader can preserve their look. Resample original
   stereo 16-bit 22,050 Hz PCM to the playback device rate; keep asynchronous
   worker/command-queue semantics behind `Audio`, not Combat.
-- **Known media/platform risks:** the Rust FFmpeg binding ecosystem is
-  fragmented (`ffmpeg-next` is maintenance-only; `rsmpeg` has recent gaps;
-  `ffmpeg-the-third` is a fork of a fork). Verify shipped `.mov` codecs
-  before choosing among FFmpeg bindings or a platform-native `VideoPlayer`.
+- **Known media/platform risks:** `ffmpeg-next` 9.1 is selected and works
+  with the host's FFmpeg 9.1, but it is maintenance-only and cross-platform
+  linking remains unverified. Keep it behind the `VideoPlayer` port; if a
+  target-platform build fails, gather evidence before changing the backend.
   Steam Deck audio-device change detection and native-Linux lag belong in
   `desktop` adapters, never `core`.
 - **Current LZO binding:** `core` uses pinned pure-Rust `lzo` 0.1.4 with no
@@ -323,14 +335,9 @@ behavior.
    to compare against. Static tracing of the candidate action/update path may
    continue opportunistically; do not change combat timing before
    classification.
-3. **Movie playback vertical slice:** FFmpeg 9.1 advertises SVQ1 and
-   QuickTime IMA ADPCM decoders and completed a seek/decode pass on all 13
-   movies. A prior FFplay run verified presentation and A/V synchronization
-   for one title. Do not repeat standalone CLI/FFplay validation as a gate;
-   verify seeking and presentation through the desktop `VideoPlayer`
-   integration. The Rust binding choice remains open until a focused
-   compatibility spike. See
-   `docs/reverse-engineering/movie-backend-evaluation.md`.
+3. **FFmpeg portability:** build/link the selected adapter against the
+   frozen Windows, macOS, and Steam Deck targets; do not change backend
+   selection without presenting concrete incompatibility evidence.
 4. *(Reserved)* "Sea of others" — the user has additional QoL/bug items not
    yet itemized. Ask the user to enumerate and prioritize before adding them.
 
@@ -355,13 +362,12 @@ Status: **Prior Evidence bundles, the HotKeys byte observation, the
 2026-12-02 combat follow-up, and the 2026-12-03 HotKeys loader trace are
 durable.** Live REA status after close on 2026-12-03 was `open=false`,
 `cleanup_pending=false`.
-The 2026-12-17 FFmpeg decoder and all-title seek/decode verification is not
-REA Evidence; its result and re-derivation commands are durable in
-`docs/reverse-engineering/movie-backend-evaluation.md` (SHA-256
-`df60028dc89a050106ec5b5c4dfa23af66354852210f5f14de0211e6887a26d6`). The
-console output was not retained and can be re-derived from those commands.
-The interactive FFplay attempt produced no captured status or log and is
-explicitly unverified; the same document records its re-derivation plan.
+The 2026-12-17 FFmpeg command-line decode checks and this session's app/build
+checks are not REA Evidence. The CLI findings and re-derivation commands are
+durable in `docs/reverse-engineering/movie-backend-evaluation.md` (SHA-256
+`df60028dc89a050106ec5b5c4dfa23af66354852210f5f14de0211e6887a26d6`). This
+session's console output was not retained; re-derive with the closeout
+commands. No new Evidence IDs were produced.
 Durable root: `runtime-data/evidence/` (ignored by Git). Tracked manifest:
 `docs/reverse-engineering/evidence-manifest.md`. It indexes all prior REA
 bundles and IDs.
@@ -474,10 +480,10 @@ at risk.
 ## Blockers, open questions, and limits
 
 - REA 6.9.0 reports `open=false`, `cleanup_pending=false`, and Ghidra
-  available. The installed Ghidra version is 12.1.4. Shell Java is 27.0.1;
-  configured REA Java 21.0.13.0.3 was last provider-checked on 2026-12-03
-  before this session and was not revalidated. This session did not open a
-  REA target or create a cleanup blocker.
+  available. The installed Ghidra version is 12.1.4. Shell Java is 27.0.1.1;
+  configured REA Java 21.0.13.1 was reported by the prior provider check and
+  was not rechecked this turn. This session did not open a REA target or
+  create a cleanup blocker.
 - **HotKeys intent (Unknown):** the durable REA byte observation records
   executable fallback defaults `Q/A/Z/W/E/R/T/Y/Y/U/X`; the shipped INI has
   Player3/FormParty/Run values that produce `Q/A/Y/W/E/R/T/Z/Z/U/X`. The
@@ -493,8 +499,10 @@ at risk.
 - The inspector decoded all 807 selector-1 records to their indexed lengths
   with the pure-Rust decoder, but this is an external-byte compatibility
   check, not REA Evidence; payload schemas remain uncharacterized. The last
-  two words' meanings remain unknown. Windows/macOS cross-target builds remain
-  unverified because those Rust targets were not installed.
+  two words' meanings remain unknown. Linux x86_64 FFmpeg build/link passed;
+  Windows/macOS checks are blocked because their Rust targets and native
+  FFmpeg prerequisites are not installed. Re-derive only after the toolchain
+  environment changes.
 - REA static code views do not establish runtime behavior. Decompiler output
   is not original source; indirect calls and value-flow summaries may be
   incomplete.
@@ -504,43 +512,35 @@ at risk.
   is deferred until the reimplementation has a combat state machine suitable
   for comparison. Do not change combat timing until classified.
 - Movie metadata confirms SVQ1 video and QuickTime IMA ADPCM audio in all 13
-  indexed movies. FFmpeg n9.1 completed a seek/decode pass on all 13. A prior
-  FFplay check presented a three-second segment with its A/V clock near zero.
-  Interactive keyboard seeking was attempted but could not be verified due to
-  GUI access limits; all-title presentation, game-loop playback, and Rust
-  binding/backend selection remain unverified. Details and re-derivation
-  steps are in `docs/reverse-engineering/movie-backend-evaluation.md`.
+  indexed movies; CLI seek/decode checks passed for all 13. Integrated
+  `ffmpeg-next` 9.1 playback, audio, video presentation, and controls were
+  confirmed for M1.DB on Linux. Other-title integration and cross-platform
+  FFmpeg linking remain unverified.
 - Remaining technical uncertainty: absolute-path edge cases; malformed
   manifest and compressed-input behavior; save-field semantics and revision
   migrations; runtime save triggers/autosave cadence; resource payload schema
   meanings; runtime input behavior; combat action-completion flow. The
-  desktop input adapter currently consumes normalized events; actual Bevy/
-  gilrs event capture and UI-focus integration remain to be wired.
+  Bevy keyboard and window-focus events now reach the desktop adapter; gilrs
+  gamepad capture and modal UI-focus integration remain to be wired.
 - No save file was opened or parsed. Resource-consumer and save-section
   observations are static code paths, not runtime observations.
 
 ## Recommended next work
 
-Updated 2026-12-17 at the user's direction. These two tasks replace the
-previous movie-only evaluation and combat-deferral pair; both are
-user-directed. The FFmpeg decoder and standalone seek/decode groundwork is
-complete enough to move on to integration. Do not repeat standalone FFmpeg
-checks as a gate.
+The desktop root slice and the integrated M1.DB movie slice are complete.
+The user accepted `ffmpeg-next` 9.1 for this integration; the maintenance-only
+status and target-platform linking remain material follow-up risks.
 
-1. **Desktop boot and external-root slice (user-directed):** replace the
-   placeholder desktop entry point with the pinned Bevy app, create the
-   640×480 presentation surface, accept an explicit `--root`, and use `core`
-   to load the manifest and index read-only. Checkpoint: `cargo run -p desktop
-   -- --root <path>` opens the app and displays a concise asset-load result or
-   actionable error. Do not write to the installation or touch saves.
-2. **Integrated movie playback (user-directed):** implement the desktop
-   `VideoPlayer` adapter over the core port, preceded by a focused Rust
-   binding compatibility spike. Play an external-root movie with pause, seek,
-   and quit controls; verify seek and presentation through the application.
-   Keep the binding choice open until the spike supports a concrete choice;
-   pause for user judgment if the choice requires material risk acceptance.
-   Checkpoint: the desktop app plays and seeks one installed movie read-only,
-   with no install writes or save access. Do not copy or extract movie data.
+1. **Resume FFmpeg portability checks only after prerequisites change:** Linux
+   x86_64 build/link is verified. Windows and macOS checks are blocked by
+   missing Rust targets and native FFmpeg toolchains/SDKs. Do not repeat the
+   same cross-target checks until those prerequisites are installed. Do not
+   change backend selection without concrete incompatibility evidence and
+   user review.
+2. **Continue desktop input integration:** Bevy keyboard and window-focus
+   messages now feed the normalized adapter. Add gilrs gamepad capture and
+   route modal UI input through the Bevy UI focus layer; keep gameplay logic
+   headless in `core`.
 
 Combat-pause runtime observation remains deferred until the reimplementation
 has a state machine suitable for comparison. Static tracing has not
@@ -548,8 +548,9 @@ established causality or duration; do not change timing before classification.
 
 ## Boundary and test confirmation
 
-This session hashed `septerra.exe` read-only but did not open or run it.
-FFmpeg read and seek-decoded all 13 installed movies; no movie was copied or
-extracted. No files were written to the install. No user saves were read,
-created, or modified. No project tests or original-game runtime observation
-were performed. The install and save boundaries were respected.
+This session hashed `septerra.exe` read-only; no installed manifest, index,
+movie, or save was opened. The original executable was not run. No install
+files were written, no assets were copied or extracted, and no user saves
+were read, created, or modified. Linux `cargo check` and `cargo build` passed;
+Windows/macOS cross-checks stopped at missing Rust targets. No project tests
+were run. The install and save boundaries were respected.

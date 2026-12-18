@@ -1,3 +1,72 @@
+## 2026-12-17 — FFmpeg portability blocker and Bevy keyboard wiring
+
+First-light was complete. The exact handoff recommendations were audited
+against the current handoff and session log. FFmpeg portability was selected
+first (handoff-recommended); the subsequent desktop input wiring item was
+selected second (handoff-recommended). The older input-approval and codec
+discovery recommendations were already completed, and combat pause remains a
+conditionally deferred item because no combat state machine exists.
+
+Task 1 remains blocked. `cargo build -p desktop` compiled and linked on Linux
+x86_64 with the host FFmpeg 9.1 libraries; this is the Steam Deck target
+triple, not a Steam Deck runtime check. `cargo check` for
+`x86_64-pc-windows-gnu` and `x86_64-apple-darwin` failed because the Rust
+targets (their `core`/`std` libraries) are not installed. Only
+`x86_64-unknown-linux-gnu` is installed. MinGW, Windows FFmpeg libraries, and
+the macOS SDK/FFmpeg libraries are unavailable. Do not repeat these checks
+until prerequisites change. No backend change was made.
+
+Task 2 reached the bounded keyboard-input checkpoint. Bevy keyboard and
+window-focus messages now feed `DesktopInputAdapter`; the app initializes its
+Classic profile from the explicit install root and retains its latest logical
+`InputFrame`. Gilrs/gamepad capture and modal UI focus remain open.
+`cargo check -p desktop`, `cargo build -p desktop`,
+`cargo fmt --all -- --check`, and `git diff --check` passed. No project tests
+or runtime input checks were run. No REA Evidence IDs or divergences were
+created.
+
+The source is durable at `crates/desktop/src/main.rs` (SHA-256
+`9d9a2f8724cda3629900b0785708bd2217b3b87d26a7b060f460aeff16e98860`). Build
+output under ignored workspace `target/` is regenerable from `Cargo.lock`;
+cross-target dependency downloads in the external Cargo cache are likewise
+regenerable. No temporary artifact or new Evidence bundle was created.
+
+REA 6.9.0 reported `open=false`, `cleanup_pending=false`, and Ghidra available;
+no target was opened. Ghidra 12.1.4 is installed. Shell Java is OpenJDK
+27.0.1.1; configured REA Java 21.0.13.1 was reported by the prior provider
+check and not rechecked this turn. Cargo and rustc are 1.99.0. The installed
+executable was hashed read-only and matched its recorded identity; the game
+was not run. No assets were copied or extracted, the install was not written,
+and no user saves were read, created, or modified.
+
+## 2026-12-17 — desktop boot and integrated movie playback
+
+First-light was already complete. The first two items in the handoff's
+Recommended next work section were selected in order; both were user-directed.
+The desktop placeholder was replaced with a Bevy app using a 640×480
+presentation surface and an explicit external `--root`. Its read-only run
+against the install reported 19 manifest entries, 6,928 index records, and
+keys `0x00000065`–`0x67814061`.
+
+The core `VideoPlayer` port and a desktop `ffmpeg-next` 9.1 adapter were
+implemented. The host compatibility spike compiled against FFmpeg 9.1. M1.DB
+played with audio and visible video; the user confirmed pause, seek, and quit
+controls and confirmed the corrected video presentation. Cross-platform FFmpeg
+linking and integrated playback of other titles remain unverified.
+`cargo check -p desktop` and `git diff --check` passed. No project tests were
+run. No new REA Evidence IDs or divergences were created.
+
+The source changes are durable in `Cargo.toml`, `Cargo.lock`,
+`crates/core/src/{assets.rs,lib.rs,ports.rs}`, and `crates/desktop/`. Cargo
+build output is under ignored, workspace-local `target/` and is regenerable.
+Runtime console output was not retained and can be re-derived with the
+closeout commands. REA reported `open=false`, `cleanup_pending=false`; Ghidra
+12.1.4 was available and no target was opened. Shell Java was OpenJDK 27.0.1;
+configured REA Java 21.0.13.1 was available; Rust/Cargo 1.99.0 were not
+revalidated.
+No original executable was run, no assets were copied or extracted, nothing
+was written to the install, and no user saves were read, created, or modified.
+
 # Session log
 
 ## 2026-12-17 — FFmpeg seeking and combat-pause deferral

@@ -3,10 +3,12 @@ use bevy::{
     asset::RenderAssetUsages,
     audio::{AudioPlayer, AudioSink, AudioSinkPlayback, AudioSource, PlaybackSettings},
     camera::{RenderTarget, visibility::RenderLayers},
+    input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
+    window::WindowFocused,
 };
-use septerra_core::{assets::Install, ports::VideoPlayer};
+use septerra_core::{assets::Install, input::InputFrame, ports::VideoPlayer};
 use std::{env, path::PathBuf, sync::Arc, time::Duration};
 
 pub mod input;
@@ -24,6 +26,13 @@ struct MovieUi {
     frame_image: Option<Handle<Image>>,
     current_frame: Option<usize>,
     audio_entity: Option<Entity>,
+}
+
+#[derive(Resource)]
+struct DesktopInput {
+    adapter: input::DesktopInputAdapter,
+    keyboard_focused: bool,
+    frame: InputFrame,
 }
 
 fn main() {
@@ -44,7 +53,7 @@ fn main() {
         return;
     }
 
-    let (message, player) = match load_startup() {
+    let (message, player, desktop_input) = match load_startup() {
         Ok(startup) => startup,
         Err(error) => {
             eprintln!("{error}");
@@ -54,6 +63,8 @@ fn main() {
                     is_movie: false,
                 },
                 movie::FfmpegVideoPlayer::default(),
+                input::DesktopInputAdapter::new(None, None)
+                    .expect("default input profile is valid"),
             )
         }
     };
@@ -62,6 +73,11 @@ fn main() {
     App::new()
         .insert_resource(message)
         .insert_resource(player)
+        .insert_resource(DesktopInput {
+            adapter: desktop_input,
+            keyboard_focused: true,
+            frame: InputFrame::default(),
+        })
         .init_resource::<MovieUi>()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
@@ -73,11 +89,18 @@ fn main() {
             ..default()
         }))
         .add_systems(Startup, setup_presentation)
-        .add_systems(Update, update_movie)
+        .add_systems(Update, (poll_keyboard, update_movie).chain())
         .run();
 }
 
-fn load_startup() -> Result<(StartupMessage, movie::FfmpegVideoPlayer), String> {
+fn load_startup() -> Result<
+    (
+        StartupMessage,
+        movie::FfmpegVideoPlayer,
+        input::DesktopInputAdapter,
+    ),
+    String,
+> {
     let mut args = env::args_os().skip(1);
     let mut root = None;
     let mut movie_key = None;
@@ -108,6 +131,7 @@ fn load_startup() -> Result<(StartupMessage, movie::FfmpegVideoPlayer), String> 
     }
     let root = root.ok_or("usage: desktop --root <external-install-directory> [--movie <file>]")?;
     let install = Install::open(&root).map_err(|error| error.to_string())?;
+    let desktop_input = input::DesktopInputAdapter::from_install_root(&root, None)?;
     let (first, last) = install
         .first_last_keys()
         .ok_or("index contains no records")?;
@@ -137,7 +161,46 @@ fn load_startup() -> Result<(StartupMessage, movie::FfmpegVideoPlayer), String> 
             is_movie,
         },
         player,
+        desktop_input,
     ))
+}
+
+/// Translate Bevy keyboard messages and focus changes into the normalized
+/// desktop input adapter. Platform key codes remain inside this crate.
+fn poll_keyboard(
+    mut keyboard_events: MessageReader<KeyboardInput>,
+    mut focus_events: MessageReader<WindowFocused>,
+    mut desktop_input: ResMut<DesktopInput>,
+) {
+    for event in focus_events.read() {
+        desktop_input.keyboard_focused = event.focused;
+        desktop_input.adapter.set_keyboard_focus(event.focused);
+    }
+    for event in keyboard_events.read() {
+        if !desktop_input.keyboard_focused || event.repeat {
+            continue;
+        }
+        let pressed = event.state == ButtonState::Pressed;
+        desktop_input
+            .adapter
+            .keyboard_event(&key_binding_name(event.key_code), pressed);
+    }
+    desktop_input.frame = desktop_input.adapter.advance().clone();
+}
+
+fn key_binding_name(key: KeyCode) -> String {
+    let debug_name = format!("{key:?}");
+    if let Some(letter) = debug_name.strip_prefix("Key")
+        && letter.len() == 1
+    {
+        return letter.to_owned();
+    }
+    if let Some(digit) = debug_name.strip_prefix("Digit")
+        && digit.len() == 1
+    {
+        return digit.to_owned();
+    }
+    debug_name
 }
 
 fn setup_presentation(
