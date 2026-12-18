@@ -1,3 +1,31 @@
+## 2026-12-18 — native CI and REA session-check handoff update
+
+One user-directed documentation task was completed: audit the handoff against
+recent CI commits, the user-reported GitHub Actions result, the approved input
+criteria, and current REA/Ghidra status. Recent commits add native Linux
+x86_64, Windows x86_64 MSVC, macOS arm64, and macOS x86_64 jobs. Each builds
+the desktop crate and probes FFmpeg with a synthetic clip. The user reports
+all jobs are green; Actions logs were not independently queried or retained in
+this session. This is not REA Evidence. The CI checkpoint is complete, while
+Steam Deck device behavior remains unverified; no runner changes are
+currently planned.
+
+The input criteria are approved and explicitly cover focus/modal capture and
+routing modal UI input through the UI focus layer. The implementation path is
+documented in `docs/preservation-architecture.md`, so gamepad capture and
+modal focus routing are implementation work rather than missing user
+decisions.
+
+REA `binary_session(refresh_candidates=true)` responded with REA 6.9.0,
+`open=false`, `cleanup_pending=false`, and Ghidra available. No target was
+opened, no Evidence IDs or divergences were created, and no tests were run.
+Ghidra 12.1.4 and shell Java 27.0.1.1 were checked locally; configured REA
+Java was not rechecked. The status response is ephemeral and re-derivable
+with `binary_session`; no required volatile artifact remains. No project
+source or test files changed. The install was not accessed or modified, no
+assets were copied or extracted, and no user saves were read, created, or
+modified.
+
 ## 2026-12-17 — FFmpeg portability blocker and Bevy keyboard wiring
 
 First-light was complete. The exact handoff recommendations were audited

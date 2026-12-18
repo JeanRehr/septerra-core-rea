@@ -126,64 +126,54 @@ end goal is a source-available revival with clear QoL improvements.
 
 ## Current REA/Ghidra/environment state
 
-- On 2026-12-17, live `binary_session` reported REA `rea-agents` 6.9.0,
-  `open=false`, `cleanup_pending=false`, and Ghidra available. No target was
-  opened this session. The installed Ghidra headless executable is
-  present at
-  `/home/jeanr/programming/mcp/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless`;
-  its `application.properties` reports version 12.1.4. Shell Java is
-  OpenJDK 27.0.1.1; the prior live provider check reported configured REA
-  Java 21.0.13.1. That configured Java was not rechecked in this turn.
-  Ghidra was not run. The installed
-  `septerra.exe` was hashed
-  read-only and matches SHA-256
+- At the start of every REA-dependent session, call REA `binary_session` and
+  confirm the MCP responds, cleanup is clear, and the required provider is
+  available. Tool-list presence alone is not a connection check. If REA is
+  unavailable or the status call fails, report that blocker and stop
+  REA-dependent work. Do not open a target just to check connectivity.
+- On 2026-12-18, `binary_session(refresh_candidates=true)` responded from REA
+  `rea-agents` 6.9.0 with `open=false`, `cleanup_pending=false`, and Ghidra
+  available; no target was opened. Ghidra 12.1.4 is installed (checked from
+  `application.properties`); Ghidra was not run. Shell Java is OpenJDK
+  27.0.1.1. Configured REA Java 21.0.13.1 was reported by the prior provider
+  check and was not rechecked. The installed `septerra.exe` was not hashed in
+  this session; its recorded SHA-256 remains
   `dac9c8a2038f8bfdfd23367b4fc8544bacd6a485a092d5019bdda5d535c5446a`.
-- Rust/Cargo 1.99.0 were rechecked this session (`rustc` and `cargo` 1.99.0).
-  Only `x86_64-unknown-linux-gnu` is installed. The Linux host has FFmpeg 9.1
+- Rust/Cargo 1.99.0 were last rechecked on 2026-12-17. Only
+  `x86_64-unknown-linux-gnu` is installed locally. The Linux host has FFmpeg 9.1
   development/runtime libraries (`libavcodec` 63.24.100, `libavformat`
   63.16.100, `libavutil` 61.19.100, `libswscale` 10.5.100, and
-  `libswresample` 7.6.100). No MinGW compiler, Windows FFmpeg libraries, or
-  macOS SDK/FFmpeg libraries were available. Linux x86_64 build/link passed;
-  Windows and macOS cross-target verification is blocked on those missing
-  prerequisites.
+  `libswresample` 7.6.100). The local host lacks MinGW, Windows FFmpeg
+  libraries, and the macOS SDK/FFmpeg libraries; local cross-compilation is
+  not maintained because native GitHub Actions runners now provide the
+  platform build checks.
 
 ## Last session
 
-Date: 2026-12-17. First-light was complete. Task 1 was handoff-recommended:
-verify FFmpeg portability. `cargo build -p desktop` built and linked on Linux
-x86_64 with the installed FFmpeg 9.1 libraries, the target triple shared by
-Steam Deck. This does not establish Steam Deck runtime behavior. Checks for
-`x86_64-pc-windows-gnu` and `x86_64-apple-darwin` stopped because their Rust
-`core`/`std` targets are not installed. Only the Linux target is installed;
-MinGW and platform FFmpeg libraries/SDKs are also absent. Task 1 remains
-blocked until those prerequisites are supplied; do not repeat the same checks
-before the environment changes.
+Date: 2026-12-18. One task was selected and completed (user-directed): audit
+the handoff against recent CI commits, the approved input criteria, and the
+live REA/Ghidra status, then reconcile this handoff and the session log.
+Recent commits add native Linux x86_64, Windows x86_64 MSVC, macOS arm64, and
+macOS x86_64 jobs; each builds `desktop` and runs a synthetic FFmpeg decode
+probe. The user reports all jobs are green. The run status was not queried
+directly in this session, so this is user-reported verification, not REA
+Evidence. The native runner checkpoint is complete; no Actions or runner
+changes are currently planned. This does not establish Steam Deck device
+behavior.
 
-Task 2 was handoff-recommended and reached its bounded keyboard-input
-checkpoint. The desktop app now forwards Bevy `KeyboardInput` and
-`WindowFocused` messages to `DesktopInputAdapter`, initializes the adapter
-from the explicit install root, and retains the latest logical `InputFrame`.
-`cargo check -p desktop`, `cargo build -p desktop`, `cargo fmt --all -- --check`,
-and `git diff --check` passed. No project tests or runtime input checks were
-run. Gilrs/gamepad event capture and modal UI focus integration remain open.
-No new REA Evidence IDs or divergences were created.
+The approved input criteria cover focus/modal capture and routing modal UI
+input through the UI focus layer. The implementation path is recorded in
+`docs/preservation-architecture.md`; gamepad event capture and modal UI focus
+routing remain implementation work, not pending user decisions. Live REA
+status responded as recorded above; no target was opened, no Evidence IDs or
+divergences were created, and no tests were run. The current REA response is
+re-derivable with `binary_session`; no required volatile artifact remains.
+The prior 2026-12-17 completion record is already in
+`docs/reverse-engineering/session-log.md` and was not duplicated.
 
-The source change is durable in `crates/desktop/src/main.rs` (SHA-256
-`9d9a2f8724cda3629900b0785708bd2217b3b87d26a7b060f460aeff16e98860`). Build
-output is under ignored, workspace-local `target/` and is regenerable from
-`Cargo.lock`. Cross-target Cargo dependency downloads are in the external
-Cargo cache and are regenerable from the lockfile. Command output was not
-retained and can be re-derived with the closeout commands. No temporary
-artifact or new REA Evidence bundle was created.
-
-REA 6.9.0 reported `open=false`, `cleanup_pending=false`, and Ghidra available;
-no target was opened. Ghidra 12.1.4 is installed. Shell Java is OpenJDK
-27.0.1.1; configured REA Java 21.0.13.1 was reported by the prior provider
-check and was not rechecked this turn. Cargo and rustc are 1.99.0. The
-executable hash matches its recorded identity. The five install-context facts
-remain recorded above. The original executable was not run; only its hash was
-read. No assets were copied or extracted, nothing was written to the install,
-and no user saves were read, created, or modified.
+The install was not accessed or modified. No assets were copied or extracted,
+and no user saves were read, created, or modified. The original executable
+was not run.
 
 ## Divergences / intended changes
 
@@ -304,14 +294,15 @@ Tests and test results never receive or substitute for REA Evidence IDs.
   stereo 16-bit 22,050 Hz PCM to the playback device rate; keep asynchronous
   worker/command-queue semantics behind `Audio`, not Combat.
 - **Known media/platform risks:** `ffmpeg-next` 9.1 is selected and works
-  with the host's FFmpeg 9.1, but it is maintenance-only and cross-platform
-  linking remains unverified. Keep it behind the `VideoPlayer` port; if a
+  with the host's FFmpeg 9.1. The user reports green native Linux, Windows,
+  and macOS CI builds and synthetic FFmpeg decode probes. This does not verify
+  Steam Deck hardware behavior. Keep the binding behind `VideoPlayer`; if a
   target-platform build fails, gather evidence before changing the backend.
   Steam Deck audio-device change detection and native-Linux lag belong in
   `desktop` adapters, never `core`.
 - **Current LZO binding:** `core` uses pinned pure-Rust `lzo` 0.1.4 with no
-  native library requirement. Windows/macOS cross-target compilation has not
-  yet been verified.
+  native library requirement. Native Windows and macOS builds are reported
+  green in CI.
 
 ## User-prioritized backlog
 
@@ -322,8 +313,10 @@ behavior change.
 
 The initial first-light checkpoint (runnable headless inspector, 32-byte
 index reader, case-insensitive filesystem, and portable LZO decoder) was
-completed and accepted on 2026-11-17. Cross-target Windows/macOS builds remain
-unverified. This is core implementation, not a divergence from original
+completed and accepted on 2026-11-17. Native Windows and macOS builds and the
+synthetic FFmpeg smoke probe are reported green in GitHub Actions; this is
+cross-platform build/runtime smoke verification, not Steam Deck hardware
+verification. This is core implementation, not a divergence from original
 behavior.
 
 1. **HotKeys intent (Unknown):** the executable fallback and INI loader
@@ -335,9 +328,10 @@ behavior.
    to compare against. Static tracing of the candidate action/update path may
    continue opportunistically; do not change combat timing before
    classification.
-3. **FFmpeg portability:** build/link the selected adapter against the
-   frozen Windows, macOS, and Steam Deck targets; do not change backend
-   selection without presenting concrete incompatibility evidence.
+3. **FFmpeg portability:** the Linux, Windows, and macOS native CI build and
+   synthetic decode smoke checkpoint is complete. Leave the runner matrix as
+   configured unless concrete incompatibility evidence justifies a change.
+   Steam Deck device/runtime behavior remains unverified.
 4. *(Reserved)* "Sea of others" — the user has additional QoL/bug items not
    yet itemized. Ask the user to enumerate and prioritize before adding them.
 
@@ -362,12 +356,14 @@ Status: **Prior Evidence bundles, the HotKeys byte observation, the
 2026-12-02 combat follow-up, and the 2026-12-03 HotKeys loader trace are
 durable.** Live REA status after close on 2026-12-03 was `open=false`,
 `cleanup_pending=false`.
-The 2026-12-17 FFmpeg command-line decode checks and this session's app/build
+The 2026-12-17 FFmpeg command-line decode checks and 2026-12-17 app/build
 checks are not REA Evidence. The CLI findings and re-derivation commands are
 durable in `docs/reverse-engineering/movie-backend-evaluation.md` (SHA-256
 `df60028dc89a050106ec5b5c4dfa23af66354852210f5f14de0211e6887a26d6`). This
-session's console output was not retained; re-derive with the closeout
-commands. No new Evidence IDs were produced.
+console output was not retained; re-derive with the closeout commands. No new
+Evidence IDs were produced. The 2026-12-18 user-reported CI status and REA
+status response are recorded in the dated session entry; no Actions log was
+retained, and REA status can be re-derived with `binary_session`.
 Durable root: `runtime-data/evidence/` (ignored by Git). Tracked manifest:
 `docs/reverse-engineering/evidence-manifest.md`. It indexes all prior REA
 bundles and IDs.
@@ -437,9 +433,8 @@ is byte-identical to the 2026-11-17 HotKeys bundle and reuses Evidence ID
 the Evidence ID index already resolves that ID. The reviewed criteria are
 durable at `docs/input-acceptance-criteria.md` (SHA-256
 `b25a122fd50463302254b1ecfa6f3a2cbfe5cb39fbcc721de8ac829d6b3b10fd`).
-The failed direct shell probe left no required file; rerun REA's
-`binary_session` diagnostics to verify the provider instead of relying on
-that sandbox-blocked command.
+The failed direct shell probe from 2026-11-28 left no required file. Live
+REA connectivity was confirmed again with `binary_session` on 2026-12-18.
 
 The 2026-12-02 combat follow-up bundle is durable at
 `runtime-data/evidence/septerra-rea-session-20261202-combat-followup.evidence.json`
@@ -479,11 +474,11 @@ at risk.
 
 ## Blockers, open questions, and limits
 
-- REA 6.9.0 reports `open=false`, `cleanup_pending=false`, and Ghidra
-  available. The installed Ghidra version is 12.1.4. Shell Java is 27.0.1.1;
-  configured REA Java 21.0.13.1 was reported by the prior provider check and
-  was not rechecked this turn. This session did not open a REA target or
-  create a cleanup blocker.
+- REA 6.9.0 reported `open=false`, `cleanup_pending=false`, and Ghidra
+  available on 2026-12-18. Ghidra 12.1.4 is installed; shell Java is
+  27.0.1.1. Configured REA Java 21.0.13.1 was reported by the prior provider
+  check and was not rechecked on 2026-12-18. No target was opened and no
+  cleanup blocker was created.
 - **HotKeys intent (Unknown):** the durable REA byte observation records
   executable fallback defaults `Q/A/Z/W/E/R/T/Y/Y/U/X`; the shipped INI has
   Player3/FormParty/Run values that produce `Q/A/Y/W/E/R/T/Z/Z/U/X`. The
@@ -499,10 +494,9 @@ at risk.
 - The inspector decoded all 807 selector-1 records to their indexed lengths
   with the pure-Rust decoder, but this is an external-byte compatibility
   check, not REA Evidence; payload schemas remain uncharacterized. The last
-  two words' meanings remain unknown. Linux x86_64 FFmpeg build/link passed;
-  Windows/macOS checks are blocked because their Rust targets and native
-  FFmpeg prerequisites are not installed. Re-derive only after the toolchain
-  environment changes.
+  two words' meanings remain unknown. Native Linux, Windows, and macOS CI
+  builds and synthetic FFmpeg decode probes are reported green. Steam Deck
+  hardware/runtime behavior remains unverified.
 - REA static code views do not establish runtime behavior. Decompiler output
   is not original source; indirect calls and value-flow summaries may be
   incomplete.
@@ -514,43 +508,44 @@ at risk.
 - Movie metadata confirms SVQ1 video and QuickTime IMA ADPCM audio in all 13
   indexed movies; CLI seek/decode checks passed for all 13. Integrated
   `ffmpeg-next` 9.1 playback, audio, video presentation, and controls were
-  confirmed for M1.DB on Linux. Other-title integration and cross-platform
-  FFmpeg linking remain unverified.
+  confirmed for M1.DB on Linux. Other-title integration remains unverified;
+  platform CI probes check runtime loading and basic synthetic decoding.
 - Remaining technical uncertainty: absolute-path edge cases; malformed
   manifest and compressed-input behavior; save-field semantics and revision
   migrations; runtime save triggers/autosave cadence; resource payload schema
   meanings; runtime input behavior; combat action-completion flow. The
-  Bevy keyboard and window-focus events now reach the desktop adapter; gilrs
-  gamepad capture and modal UI-focus integration remain to be wired.
+  approved input criteria cover the remaining gilrs gamepad capture and
+  modal UI-focus integration work.
 - No save file was opened or parsed. Resource-consumer and save-section
   observations are static code paths, not runtime observations.
 
 ## Recommended next work
 
 The desktop root slice and the integrated M1.DB movie slice are complete.
-The user accepted `ffmpeg-next` 9.1 for this integration; the maintenance-only
-status and target-platform linking remain material follow-up risks.
+The user accepted `ffmpeg-next` 9.1 for this integration. Its maintenance-only
+status and Steam Deck runtime behavior remain material follow-up risks;
+native platform linking is covered by the green CI matrix reported by the
+user.
 
-1. **Resume FFmpeg portability checks only after prerequisites change:** Linux
-   x86_64 build/link is verified. Windows and macOS checks are blocked by
-   missing Rust targets and native FFmpeg toolchains/SDKs. Do not repeat the
-   same cross-target checks until those prerequisites are installed. Do not
-   change backend selection without concrete incompatibility evidence and
-   user review.
-2. **Continue desktop input integration:** Bevy keyboard and window-focus
-   messages now feed the normalized adapter. Add gilrs gamepad capture and
-   route modal UI input through the Bevy UI focus layer; keep gameplay logic
-   headless in `core`.
+1. **Wire gilrs gamepad input into the desktop adapter:** implement the
+   already-approved gamepad mapping, movement, and disconnect/focus handling
+   from `docs/input-acceptance-criteria.md`; keep physical-device types in
+   `desktop` and gameplay logic headless in `core`.
+2. **Route modal input through the UI focus layer:** integrate the approved
+   `bevy_ui_actions`/`bevy_gooey` focus path before gameplay input and verify
+   the existing focus/capture criteria with synthetic input.
 
 Combat-pause runtime observation remains deferred until the reimplementation
 has a state machine suitable for comparison. Static tracing has not
 established causality or duration; do not change timing before classification.
 
+The native runner matrix and its synthetic FFmpeg probe are complete per the
+user's report. Do not revisit or change the workflow unless a runner fails or
+the compatibility target materially changes.
+
 ## Boundary and test confirmation
 
-This session hashed `septerra.exe` read-only; no installed manifest, index,
-movie, or save was opened. The original executable was not run. No install
-files were written, no assets were copied or extracted, and no user saves
-were read, created, or modified. Linux `cargo check` and `cargo build` passed;
-Windows/macOS cross-checks stopped at missing Rust targets. No project tests
-were run. The install and save boundaries were respected.
+This session did not access the installation or run the original executable.
+No install files were written, no assets were copied or extracted, and no user
+saves were read, created, or modified. No project tests were run. The install
+and save boundaries were respected.
