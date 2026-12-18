@@ -53,6 +53,7 @@ jobs:
             libxkbcommon-x11-dev \
             libxrandr-dev \
             libxi-dev \
+            ffmpeg \
             pkg-config
 
       - name: Install Windows FFmpeg libraries
@@ -61,7 +62,10 @@ jobs:
         run: |
           $env:VCPKG_ROOT = $env:VCPKG_INSTALLATION_ROOT
           "VCPKG_ROOT=$env:VCPKG_ROOT" >> $env:GITHUB_ENV
-          & "$env:VCPKG_ROOT\vcpkg.exe" install "ffmpeg[avcodec,avformat,swresample,swscale]:x64-windows"
+          $vcpkgInstall = Join-Path $env:VCPKG_ROOT 'installed\x64-windows'
+          "$vcpkgInstall\bin" >> $env:GITHUB_PATH
+          "$vcpkgInstall\tools\ffmpeg" >> $env:GITHUB_PATH
+          & "$env:VCPKG_ROOT\vcpkg.exe" install "ffmpeg[avcodec,avformat,ffmpeg,swresample,swscale]:x64-windows"
 
       - name: Install Intel macOS FFmpeg libraries
         if: runner.os == 'macOS' && runner.arch == 'X64'
@@ -81,10 +85,50 @@ jobs:
         run: |
           echo "FFMPEG_DIR=${{ steps.intel-ffmpeg.outputs.environment-path }}" >> "$GITHUB_ENV"
           echo "PKG_CONFIG_PATH=${{ steps.intel-ffmpeg.outputs.environment-path }}/lib/pkgconfig" >> "$GITHUB_ENV"
+          echo "DYLD_LIBRARY_PATH=${{ steps.intel-ffmpeg.outputs.environment-path }}/lib:${DYLD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+          echo "${{ steps.intel-ffmpeg.outputs.environment-path }}/bin" >> "$GITHUB_PATH"
 
       - name: Install Apple Silicon macOS FFmpeg libraries
         if: runner.os == 'macOS' && runner.arch == 'ARM64'
-        run: brew install ffmpeg pkg-config
+        run: |
+          brew install ffmpeg pkg-config
+          echo "$(brew --prefix ffmpeg)/bin" >> "$GITHUB_PATH"
+          echo "DYLD_LIBRARY_PATH=$(brew --prefix ffmpeg)/lib:$(brew --prefix)/lib:${DYLD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
 
       - name: Build desktop
         run: cargo build --locked -p desktop
+
+      - name: Generate synthetic movie and probe FFmpeg (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          fixture="$RUNNER_TEMP/ffmpeg-smoke.nut"
+          ffmpeg -hide_banner -loglevel error \
+            -f lavfi -i 'testsrc=size=16x16:rate=1' \
+            -f lavfi -i 'sine=frequency=440:sample_rate=44100' \
+            -t 1 -c:v mpeg4 -c:a pcm_s16le_planar -ac 2 -ar 44100 -f nut -y "$fixture"
+          output="$(cargo run --locked -p desktop -- --probe-movie "$fixture")"
+          printf '%s\n' "$output"
+          grep -Fq 'video=16x16 RGBA frame (1024 bytes)' <<< "$output"
+          grep -Fq 'audio=44100 Hz 2 channels' <<< "$output"
+
+      - name: Generate synthetic movie and probe FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $fixture = Join-Path $env:RUNNER_TEMP 'ffmpeg-smoke.nut'
+          & ffmpeg -hide_banner -loglevel error `
+            -f lavfi -i 'testsrc=size=16x16:rate=1' `
+            -f lavfi -i 'sine=frequency=440:sample_rate=44100' `
+            -t 1 -c:v mpeg4 -c:a pcm_s16le_planar -ac 2 -ar 44100 -f nut -y $fixture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $output = cargo run --locked -p desktop -- --probe-movie $fixture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $output | Write-Output
+          $summary = $output -join "`n"
+          if (-not $summary.Contains('video=16x16 RGBA frame (1024 bytes)')) {
+            throw 'Smoke probe did not decode the expected video frame.'
+          }
+          if (-not $summary.Contains('audio=44100 Hz 2 channels')) {
+            throw 'Smoke probe did not decode 44100 Hz stereo audio.'
+          }
